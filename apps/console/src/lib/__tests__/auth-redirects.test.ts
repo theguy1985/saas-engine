@@ -57,6 +57,9 @@ describe("Authentication redirect validation and route classification", () => {
     expect(isProtectedRoute("/dashboard")).toBe(true);
     expect(isProtectedRoute("/dashboard/settings")).toBe(true);
     expect(isProtectedRoute("/profile")).toBe(true);
+    expect(isProtectedRoute("/organizations")).toBe(true);
+    expect(isProtectedRoute("/projects")).toBe(true);
+    expect(isProtectedRoute("/projects/core-api")).toBe(true);
     expect(isProtectedRoute("/")).toBe(false);
     expect(isProtectedRoute("/status")).toBe(false);
     expect(isProtectedRoute("/auth/sign-in")).toBe(false);

@@ -2,8 +2,8 @@
 
 An open-source, developer-first, modular SaaS platform foundation built to power multiple independent SaaS products on shared infrastructure, strict architectural boundaries, and Supabase PostgreSQL.
 
-> **Current Status — Milestone 02.4 (Active Organization Context & Switching):**
-> This repository builds on the hardened Milestone 01.1 foundation, Milestone 02.1 PostgreSQL RLS schema, Milestone 02.2 Supabase authentication, and Milestone 02.3 organization/invitation workflows with persistent per-user `active_organization_id` preference, server-only membership-verified active organization resolution (`getActiveOrganizationContext`), and an interactive console `OrganizationSwitcher`. Billing, OAuth/MFA, usage metering, and module/plugin systems are **not implemented yet** and belong to upcoming milestones.
+> **Current Status — Milestone 03.1 (Projects & Organization-Scoped Resources):**
+> This repository builds on the hardened Milestone 01.1 foundation, Milestone 02.1–02.4 identity, multi-tenancy, and active-organization switching with a reference organization-scoped Projects module (`/projects`, `/projects/new`, `/projects/[slug]`) enforced by PostgreSQL RLS, column-level grants, and role-gated archive/restore triggers. Tasks, billing, OAuth/MFA, usage metering, and module/plugin systems are **not implemented yet** and belong to upcoming milestones.
 
 ---
 
@@ -18,7 +18,8 @@ Browse the full [Developer Documentation Catalogue](docs/README.md) or jump stra
 - [Database Schema, Multi-Tenancy & RLS](docs/database.md) — Profiles, organizations, memberships, roles, RLS policies, and security tests
 - [Authentication, Session Refresh & Profiles](docs/authentication.md) — Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, and profiles
 - [Organizations, Memberships & Invitations](docs/organizations.md) — Organization CRUD, role authority, invitation lifecycle, email delivery, and active-org switching
-- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 through ADR 0005
+- [Projects & Organization-Scoped Resources](docs/projects.md) — Reference product module with PostgreSQL RLS, role-gated lifecycle, and active-org scoping
+- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 through ADR 0006
 - [Engineering & Documentation Rules](.agents/rules/documentation.md) — Mandatory doc-sync, security, database, and TypeScript rules
 
 ---

@@ -2,7 +2,7 @@
 
 Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue to navigate architecture guides, local setup workflows, security references, architectural decisions, and contributor rules.
 
-> **Current Milestone:** `02.4` (Active Organization Context & Organization Switching). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, and persistent per-user active-organization selection & switching are implemented. Billing, OAuth/MFA, usage metering, and module/plugin systems are planned for future milestones and are explicitly not implemented yet.
+> **Current Milestone:** `03.1` (Projects & Organization-Scoped Resources). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, persistent active-organization switching, and organization-scoped projects are implemented. Tasks, billing, OAuth/MFA, usage metering, and module/plugin systems are planned for future milestones and are explicitly not implemented yet.
 
 ---
 
@@ -18,6 +18,8 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | Understand profiles, organizations, roles, RLS, and DB security tests    | [Database Schema, Multi-Tenancy & RLS](database.md)                               |
 | Understand auth flows, session refresh, route protection, and profiles   | [Authentication, Session Refresh & Profiles](authentication.md)                   |
 | Understand organization workflows, invitations, roles, and SMTP delivery | [Organizations, Memberships & Invitations](organizations.md)                      |
+| Build or understand organization-scoped projects and future modules      | [Projects & Organization-Scoped Resources](projects.md)                           |
+| Build or understand organization-scoped projects and future modules       | [Projects & Organization-Scoped Resources](projects.md)                           |
 | Build and run the production Docker container                            | [Development Guide — Docker Build & Run](development.md#4-docker-build--run)      |
 | Review why key technical choices were made                               | [Architecture Decision Records](#architecture-decision-records-adrs)              |
 | Check mandatory coding, security, and doc-sync rules                     | [Engineering Rules](#engineering-rules)                                           |
@@ -38,17 +40,20 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | [Database Schema, Multi-Tenancy & RLS](database.md)             | Developers & architects | Entity model, roles, RLS policies, functions/triggers, and security tests                |
 | [Authentication, Session Refresh & Profiles](authentication.md) | Developers & operators  | Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, profiles           |
 | [Organizations, Memberships & Invitations](organizations.md)    | Developers & architects | Organization CRUD, role authority, invitation lifecycle, email delivery, scoped profiles |
+| [Projects & Organization-Scoped Resources](projects.md)         | Developers & architects | Project schema, RLS + status guard, active-org resolution, and future module pattern     |
 
 ### Architecture Decision Records (ADRs)
 
-| ADR                                                                                                                           | Status   | Summary                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [ADR 0001: Foundation Stack and Monorepo Architecture](decisions/0001-foundation-stack.md)                                    | Accepted | Nx + pnpm workspace, Next.js modular monolith, shared config, local Supabase CLI, non-root Docker                         |
-| [ADR 0002: Environment Security & Health Hardening](decisions/0002-environment-and-health-hardening.md)                       | Accepted | `server-only` env isolation, liveness/readiness/diagnostics split, `postgres` `SELECT 1` probe                            |
-| [ADR 0003: Identity & Multi-Tenancy Database Foundation](decisions/0003-identity-tenancy-database-foundation.md)              | Accepted | `private` schema helpers, atomic `create_organization` RPC, role enum, and last-owner protection                          |
-| [ADR 0004: Organization Invitations & Scoped Member Profiles](decisions/0004-organization-invitations-and-scoped-profiles.md) | Accepted | Hashed invitation tokens, `token_hash` column exclusion, scoped `get_organization_members` RPC, decoupled email delivery  |
-| [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)                     | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver |
-| [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)              | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver |
+| ADR                                                                                                                           | Status   | Summary                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [ADR 0001: Foundation Stack and Monorepo Architecture](decisions/0001-foundation-stack.md)                                    | Accepted | Nx + pnpm workspace, Next.js modular monolith, shared config, local Supabase CLI, non-root Docker                          |
+| [ADR 0002: Environment Security & Health Hardening](decisions/0002-environment-and-health-hardening.md)                       | Accepted | `server-only` env isolation, liveness/readiness/diagnostics split, `postgres` `SELECT 1` probe                             |
+| [ADR 0003: Identity & Multi-Tenancy Database Foundation](decisions/0003-identity-tenancy-database-foundation.md)              | Accepted | `private` schema helpers, atomic `create_organization` RPC, role enum, and last-owner protection                           |
+| [ADR 0004: Organization Invitations & Scoped Member Profiles](decisions/0004-organization-invitations-and-scoped-profiles.md) | Accepted | Hashed invitation tokens, `token_hash` column exclusion, scoped `get_organization_members` RPC, decoupled email delivery   |
+| [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)                     | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver  |
+| [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)                     | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver  |
+| [ADR 0006: Reference Pattern for Organization-Scoped Resources](decisions/0006-organization-scoped-resource-pattern.md)       | Accepted | Column grants + `guard_*_changes` trigger for mixed-role transitions, active-org creation context, membership verification |
+| [ADR 0006: Reference Pattern for Organization-Scoped Resources](decisions/0006-organization-scoped-resource-pattern.md) | Accepted | Column grants + `guard_*_changes` trigger for mixed-role transitions, active-org creation context, membership verification |
 
 ### Engineering Rules
 

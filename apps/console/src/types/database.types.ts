@@ -101,6 +101,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"projects": {
+                  Row: {
+                    "created_at": string,"created_by": string,"description": string | null,"id": string,"name": string,"organization_id": string,"slug": string,"status": Database["public"]['Enums']["project_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"description"?: string | null,"id"?: string,"name": string,"organization_id": string,"slug": string,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"description"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -152,7 +172,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_role": "owner"|"admin"|"member"
+            "invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_role": "owner"|"admin"|"member","project_status": "active"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -272,7 +292,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_role": ["owner", "admin", "member"]
+            "invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_role": ["owner", "admin", "member"],"project_status": ["active", "archived"]
           }
         }
 } as const

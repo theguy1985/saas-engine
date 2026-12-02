@@ -7,6 +7,7 @@ import {
   Activity,
   Boxes,
   Building2,
+  FolderKanban,
   Home,
   LayoutDashboard,
   LogIn,
@@ -34,6 +35,7 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
 
 const AUTHENTICATED_NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/projects", label: "Projects", Icon: FolderKanban },
   { href: "/organizations", label: "Organizations", Icon: Building2 },
   { href: "/profile", label: "Profile", Icon: User },
 ];
@@ -157,7 +159,7 @@ export function ConsoleShell({
             </div>
           )}
           <div>
-            <p className="font-medium text-[var(--foreground)]">Milestone 02.4</p>
+            <p className="font-medium text-[var(--foreground)]">Milestone 03.1</p>
             <p className="mt-1">Environment: {nodeEnv}</p>
           </div>
         </div>

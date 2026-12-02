@@ -168,11 +168,17 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href={`/organizations/${activeOrganization.slug}`}
+                  href="/projects"
                   className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--primary-foreground)] hover:opacity-90"
                 >
-                  <span>Open workspace</span>
+                  <span>View projects</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href={`/organizations/${activeOrganization.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--muted)]"
+                >
+                  <span>Workspace settings</span>
                 </Link>
                 <Link
                   href={`/organizations/${activeOrganization.slug}/members`}

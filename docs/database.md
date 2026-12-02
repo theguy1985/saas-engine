@@ -2,9 +2,9 @@
 
 [← Back to Documentation Catalogue](README.md)
 
-This guide documents the PostgreSQL schema, multi-tenancy model, Row-Level Security (RLS) policies, security functions, migration workflow, type generation, and security verification tests implemented across **Milestones 02.1, 02.3, and 02.4**.
+This guide documents the PostgreSQL schema, multi-tenancy model, Row-Level Security (RLS) policies, security functions, migration workflow, type generation, and security verification tests implemented across **Milestones 02.1, 02.3, 02.4, and 03.1**.
 
-> **Scope Note:** Billing, usage metering, and module/plugin systems belong to subsequent milestones.
+> **Scope Note:** Tasks, billing, usage metering, and module/plugin systems belong to subsequent milestones.
 
 ---
 
@@ -15,8 +15,10 @@ erDiagram
   AUTH_USERS ||--|| PROFILES : "1:1 (CASCADE DELETE)"
   AUTH_USERS ||--o{ ORGANIZATIONS : "created_by (SET NULL)"
   AUTH_USERS ||--o{ ORGANIZATION_MEMBERSHIPS : "1:N (CASCADE DELETE)"
+  AUTH_USERS ||--o{ PROJECTS : "created_by"
   ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : "1:N (CASCADE DELETE)"
   ORGANIZATIONS ||--o{ PROFILES : "active_organization_id (SET NULL)"
+  ORGANIZATIONS ||--o{ PROJECTS : "1:N (CASCADE DELETE)"
 
   PROFILES {
     uuid id PK,FK
@@ -44,6 +46,18 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+
+  PROJECTS {
+    uuid id PK
+    uuid organization_id FK
+    text name
+    text slug
+    text description
+    project_status status
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
 ```
 
 ### Tables & Constraints
@@ -54,6 +68,7 @@ erDiagram
 | `public.organizations`            | Multi-tenant organization record                         | `id` PK (`gen_random_uuid()`), `name` non-blank (`1..120` chars), `slug` unique (`2..63` chars, `^[a-z0-9]+(?:-[a-z0-9]+)*$`), `created_by` FK.                                                                                                                                        |
 | `public.organization_memberships` | Connects users to organizations with an explicit role    | `id` PK, `organization_id` FK (`ON DELETE CASCADE`), `user_id` FK (`ON DELETE CASCADE`), `UNIQUE (organization_id, user_id)`, index on `user_id`.                                                                                                                                      |
 | `public.organization_invitations` | Organization-scoped token-hashed invitations             | `id` PK, `organization_id` FK (`ON DELETE CASCADE`), normalized `email`, non-owner `role`, unique `token_hash` (excluded from client `SELECT`), `invitation_status` (`pending \| accepted \| revoked \| expired`), partial unique `(organization_id, email) WHERE status = 'pending'`. |
+| `public.projects`                 | Organization-scoped workspace project resources          | `id` PK, `organization_id` FK (`ON DELETE CASCADE`), `UNIQUE (organization_id, slug)`, `project_status` (`active \| archived`), listing index `projects_org_status_created_idx (organization_id, status, created_at DESC, id DESC)`.                                                   |
 
 ---
 
@@ -81,12 +96,13 @@ Memberships use the explicit PostgreSQL enum `public.organization_role`:
 
 RLS is enabled on `profiles`, `organizations`, and `organization_memberships`. `anon` has zero table or function privileges and fails closed on all operations. Identity is always derived from `auth.uid()`—never from user-editable JWT metadata.
 
-| Table                             | `SELECT`                                   | `INSERT`                                                     | `UPDATE`                                                                                          | `DELETE`                                                                                                         |
-| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `public.profiles`                 | Own row only (`id = auth.uid()`)           | Denied for clients (provisioned via `auth.users` trigger)    | Own row only; column grant restricted to `(display_name, avatar_url, active_organization_id)`     | Denied for clients (cascades from `auth.users`)                                                                  |
-| `public.organizations`            | Members of the organization                | Denied directly; must use `public.create_organization()`     | `owner` or `admin` of the organization; column grant restricted to `(name, slug)`                 | `owner` of the organization only                                                                                 |
-| `public.organization_memberships` | Members of the same organization           | `owner` (any role) or `admin` (`role = 'member'` only)       | `owner` only; column grant restricted to `(role)` (last owner protected by trigger)               | `owner` (any member), `admin` (`member` rows only), or self-leave (`user_id = auth.uid()`); last owner protected |
-| `public.organization_invitations` | `owner` or `admin` (`token_hash` excluded) | Denied directly; must use `create_organization_invitation()` | Denied directly; must use `revoke_organization_invitation()` / `accept_organization_invitation()` | Denied for clients (cascades from `organizations`)                                                               |
+| Table                             | `SELECT`                                   | `INSERT`                                                                                                                        | `UPDATE`                                                                                                         | `DELETE`                                                                                                         |
+| --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `public.profiles`                 | Own row only (`id = auth.uid()`)           | Denied for clients (provisioned via `auth.users` trigger)                                                                       | Own row only; column grant restricted to `(display_name, avatar_url, active_organization_id)`                    | Denied for clients (cascades from `auth.users`)                                                                  |
+| `public.organizations`            | Members of the organization                | Denied directly; must use `public.create_organization()`                                                                        | `owner` or `admin` of the organization; column grant restricted to `(name, slug)`                                | `owner` of the organization only                                                                                 |
+| `public.organization_memberships` | Members of the same organization           | `owner` (any role) or `admin` (`role = 'member'` only)                                                                          | `owner` only; column grant restricted to `(role)` (last owner protected by trigger)                              | `owner` (any member), `admin` (`member` rows only), or self-leave (`user_id = auth.uid()`); last owner protected |
+| `public.organization_invitations` | `owner` or `admin` (`token_hash` excluded) | Denied directly; must use `create_organization_invitation()`                                                                    | Denied directly; must use `revoke_organization_invitation()` / `accept_organization_invitation()`                | Denied for clients (cascades from `organizations`)                                                               |
+| `public.projects`                 | Members of the organization                | Members (`created_by = auth.uid()`, `status = 'active'`); column grant `(organization_id, name, slug, description, created_by)` | Members (`name`, `slug`, `description`); `owner`/`admin` only for `status` transitions (`guard_project_changes`) | Denied for clients (cascades when parent organization is deleted)                                                |
 
 ---
 
@@ -102,6 +118,7 @@ Internal helper and trigger functions live in the non-exposed `private` schema (
 | `private.is_organization_member(target_organization_id)`      | RLS helper (`STABLE DEFINER`)                  | Checks membership for `auth.uid()` without triggering recursive RLS evaluation.                              |
 | `private.has_organization_role(target_organization_id, ...)`  | RLS helper (`STABLE DEFINER`)                  | Checks role membership for `auth.uid()` without triggering recursive RLS evaluation.                         |
 | `private.guard_organization_membership_changes()`             | `BEFORE UPDATE/DELETE` (`DEFINER`)             | Locks `organization_id`/`user_id` immutability and prevents demoting or removing the last owner.             |
+| `private.guard_project_changes()`                             | `BEFORE UPDATE` (`DEFINER`)                    | Keeps `organization_id` / `created_by` immutable and enforces `owner`/`admin`-only `status` transitions.     |
 | `public.create_organization(org_name, org_slug)`              | Public RPC (`DEFINER`, `authenticated`)        | Atomically creates an organization and assigns `auth.uid()` as initial `owner`.                              |
 | `public.is_organization_slug_available(candidate_slug)`       | Public RPC (`STABLE DEFINER`, `authenticated`) | Checks slug availability without exposing organizations to non-members.                                      |
 | `public.get_organization_members(target_organization_id)`     | Public RPC (`STABLE DEFINER`, `authenticated`) | Scoped teammate projection (`user_id`, `display_name`, `avatar_url`, `role`, `joined_at`).                   |

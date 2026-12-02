@@ -6,7 +6,12 @@ export const RESET_PASSWORD_PATH = "/auth/reset-password";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const AUTH_ERROR_PATH = "/auth/error";
 
-export const PROTECTED_ROUTE_PREFIXES = ["/dashboard", "/profile", "/organizations"] as const;
+export const PROTECTED_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/profile",
+  "/organizations",
+  "/projects",
+] as const;
 
 export const GUEST_ONLY_AUTH_ROUTES = [SIGN_IN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH] as const;
 
