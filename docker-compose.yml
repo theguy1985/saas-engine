@@ -1,0 +1,20 @@
+services:
+  # NOTE: Supabase local infrastructure (PostgreSQL, Auth, Studio, Storage) is
+  # orchestrated by the official Supabase CLI (`pnpm supabase:start`).
+  # Do not define a second PostgreSQL service here to avoid port/state conflicts.
+  console:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

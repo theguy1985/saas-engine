@@ -1,0 +1,2 @@
+# Database migrations follow the convention: YYYYMMDDHHMMSS_description.sql
+# Generate a new migration with: pnpm exec supabase migration new <description>

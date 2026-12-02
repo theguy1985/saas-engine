@@ -1,0 +1,36 @@
+{
+  "name": "@saas-engine/console",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "rm -rf .next/standalone/apps/console/.next/static && cp -R .next/static .next/standalone/apps/console/.next/static && HOSTNAME=0.0.0.0 PORT=3000 node .next/standalone/apps/console/server.js",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.85.0",
+    "next": "^16.4.6",
+    "postgres": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@saas-engine/shared-config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint-config-next": "^16.4.6",
+    "tailwindcss": "^4.3.5"
+  }
+}

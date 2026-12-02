@@ -1,0 +1,16 @@
+{
+  "name": "shared-config",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/shared-config",
+  "tags": ["scope:shared", "type:config"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint packages/shared-config",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

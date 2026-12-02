@@ -1,0 +1,69 @@
+# =============================================================================
+# SaaS Engine — Git Ignore Rules
+# =============================================================================
+
+# Dependencies & package manager caches
+node_modules/
+.pnpm-store/
+.pnp.*
+.yarn/
+
+# Build & compilation outputs
+dist/
+build/
+out/
+tmp/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# Nx workspace cache & runtime data
+.nx/
+
+# Environment & secret files (never commit secrets)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Testing & coverage artifacts
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Supabase local runtime & temporary typegen artifacts
+supabase/.branches/
+supabase/.temp/
+.database.types.ts.tmp*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Operating system metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
