@@ -137,3 +137,114 @@ export function getServerEnv(options: ParseServerEnvOptions = {}): ServerEnv {
     options,
   );
 }
+
+const optionalPortNumber = z.preprocess(
+  emptyToUndefined,
+  z.coerce
+    .number()
+    .int("SMTP_PORT must be an integer.")
+    .min(1, "SMTP_PORT must be between 1 and 65535.")
+    .max(65535, "SMTP_PORT must be between 1 and 65535.")
+    .optional(),
+);
+
+const optionalBooleanFlag = z.preprocess(emptyToUndefined, z.enum(["true", "false"]).optional());
+
+const rawEmailServerEnvSchema = z.object({
+  NODE_ENV: z.preprocess(
+    emptyToUndefined,
+    z.enum(["development", "test", "production"]).default("development"),
+  ),
+  MAILPIT_URL: optionalHttpUrl,
+  EMAIL_FROM: optionalTrimmedString,
+  SMTP_HOST: optionalTrimmedString,
+  SMTP_PORT: optionalPortNumber,
+  SMTP_SECURE: optionalBooleanFlag,
+  SMTP_USER: optionalTrimmedString,
+  SMTP_PASS: optionalTrimmedString,
+});
+
+export interface SmtpRuntimeConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string | null;
+  pass: string | null;
+}
+
+export interface EmailServerEnv {
+  nodeEnv: "development" | "test" | "production";
+  mailpitUrl: string | null;
+  emailFrom: string;
+  smtp: SmtpRuntimeConfig | null;
+}
+
+/**
+ * Validates server-only email delivery configuration (Mailpit or production SMTP).
+ * Never runs in browser bundles and never exposes credentials in validation errors.
+ */
+export function parseEmailServerEnv(rawEnv: Record<string, string | undefined>): EmailServerEnv {
+  if (typeof window !== "undefined") {
+    throw new Error("Server environment variables cannot be accessed in browser code.");
+  }
+
+  const result = rawEmailServerEnvSchema.safeParse(rawEnv);
+  if (!result.success) {
+    throw new EnvValidationError("server", formatSanitizedZodIssues(result.error));
+  }
+
+  const parsed = result.data;
+  const issues: Array<{ path: string; message: string }> = [];
+
+  if (parsed.SMTP_HOST && !parsed.EMAIL_FROM) {
+    issues.push({
+      path: "EMAIL_FROM",
+      message: "EMAIL_FROM is required when SMTP_HOST is configured.",
+    });
+  }
+
+  if ((parsed.SMTP_USER && !parsed.SMTP_PASS) || (!parsed.SMTP_USER && parsed.SMTP_PASS)) {
+    issues.push({
+      path: "SMTP_USER",
+      message: "SMTP_USER and SMTP_PASS must both be set together when authenticating.",
+    });
+  }
+
+  if (issues.length > 0) {
+    throw new EnvValidationError("server", issues);
+  }
+
+  const smtpPort = parsed.SMTP_PORT ?? 587;
+  const smtpSecure = parsed.SMTP_SECURE ? parsed.SMTP_SECURE === "true" : smtpPort === 465;
+
+  return {
+    nodeEnv: parsed.NODE_ENV,
+    mailpitUrl: parsed.MAILPIT_URL ?? null,
+    emailFrom: parsed.EMAIL_FROM ?? "SaaS Engine <noreply@saas-engine.local>",
+    smtp: parsed.SMTP_HOST
+      ? {
+          host: parsed.SMTP_HOST,
+          port: smtpPort,
+          secure: smtpSecure,
+          user: parsed.SMTP_USER ?? null,
+          pass: parsed.SMTP_PASS ?? null,
+        }
+      : null,
+  };
+}
+
+/**
+ * Returns validated server-only email configuration from process.env.
+ */
+export function getEmailServerEnv(): EmailServerEnv {
+  return parseEmailServerEnv({
+    NODE_ENV: process.env.NODE_ENV,
+    MAILPIT_URL: process.env.MAILPIT_URL,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT,
+    SMTP_SECURE: process.env.SMTP_SECURE,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+  });
+}

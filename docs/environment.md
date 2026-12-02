@@ -36,12 +36,26 @@ Copy [`.env.example`](../.env.example) to `apps/console/.env.local` for local Ne
 
 ### Server-Only Variables (Never Prefix with `NEXT_PUBLIC_`)
 
-| Variable                    | Required         | Validation & Default                                     | Notes                                                                                         |
-| --------------------------- | ---------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `SUPABASE_SERVER_URL`       | No               | `http://` or `https://` URL                              | Optional server-side override (e.g. `http://host.docker.internal:54321`)                      |
-| `DATABASE_URL`              | Strict prod only | `postgres://` or `postgresql://` URL with non-empty host | Used by server health `SELECT 1` checks                                                       |
-| `SUPABASE_SERVICE_ROLE_KEY` | No               | Non-empty string                                         | Reserved for future trusted server workflows; **never** exposed in `ServerEnv` or client code |
-| `STRICT_ENV_VALIDATION`     | No               | `"true" \| "false"` (default: `"false"`)                 | Enables strict production enforcement when `NODE_ENV=production`                              |
+| Variable                    | Required         | Validation & Default                                                  | Notes                                                                                                       |
+| --------------------------- | ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_SERVER_URL`       | No               | `http://` or `https://` URL                                           | Optional server-side override (e.g. `http://host.docker.internal:54321`)                                    |
+| `DATABASE_URL`              | Strict prod only | `postgres://` or `postgresql://` URL with non-empty host              | Used by server health `SELECT 1` checks                                                                     |
+| `SUPABASE_SERVICE_ROLE_KEY` | No               | Non-empty string                                                      | Reserved for future trusted server workflows; **never** exposed in `ServerEnv` or client code               |
+| `STRICT_ENV_VALIDATION`     | No               | `"true" \| "false"` (default: `"false"`)                              | Enables strict production enforcement when `NODE_ENV=production`                                            |
+| `MAILPIT_URL`               | No               | `http://` or `https://` URL                                           | Local Mailpit HTTP API URL for invitation delivery (defaults to `http://127.0.0.1:54324` in non-production) |
+| `EMAIL_FROM`                | With `SMTP_HOST` | Non-empty string (default: `SaaS Engine <noreply@saas-engine.local>`) | Sender header for organization invitation emails                                                            |
+| `SMTP_HOST`                 | Prod SMTP        | Non-empty string                                                      | Production SMTP server hostname for invitation email delivery                                               |
+| `SMTP_PORT`                 | No               | Integer `1..65535` (default: `587`)                                   | SMTP server port (`465` defaults to implicit TLS; `587` uses `STARTTLS`)                                    |
+| `SMTP_SECURE`               | No               | `"true" \| "false"`                                                   | Explicit TLS toggle (defaults to `true` when `SMTP_PORT=465`, else `false`)                                 |
+| `SMTP_USER`                 | With `SMTP_PASS` | Non-empty string                                                      | SMTP authentication username (must be paired with `SMTP_PASS`)                                              |
+| `SMTP_PASS`                 | With `SMTP_USER` | Non-empty string                                                      | SMTP authentication password (server-only; never exposed to browser bundles or errors)                      |
+| `MAILPIT_URL`               | No               | `http://` or `https://` URL                                           | Local Mailpit HTTP API URL for invitation delivery (defaults to `http://127.0.0.1:54324` in non-production) |
+| `EMAIL_FROM`                | With `SMTP_HOST` | Non-empty string (default: `SaaS Engine <noreply@saas-engine.local>`) | Sender header for organization invitation emails                                                            |
+| `SMTP_HOST`                 | Prod SMTP        | Non-empty string                                                      | Production SMTP server hostname for invitation email delivery                                               |
+| `SMTP_PORT`                 | No               | Integer `1..65535` (default: `587`)                                   | SMTP server port (`465` defaults to implicit TLS; `587` uses `STARTTLS`)                                    |
+| `SMTP_SECURE`               | No               | `"true" \| "false"`                                                   | Explicit TLS toggle (defaults to `true` when `SMTP_PORT=465`, else `false`)                                 |
+| `SMTP_USER`                 | With `SMTP_PASS` | Non-empty string                                                      | SMTP authentication username (must be paired with `SMTP_PASS`)                                              |
+| `SMTP_PASS`                 | With `SMTP_USER` | Non-empty string                                                      | SMTP authentication password (server-only; never exposed to browser bundles or errors)                      |
 
 ---
 

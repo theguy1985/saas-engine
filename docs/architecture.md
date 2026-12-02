@@ -4,27 +4,29 @@
 
 ## 1. Current State vs. Roadmap
 
-This document distinguishes between **what exists today (Milestone 01 / 01.1)** and **planned future capabilities**.
+This document distinguishes between **what exists today (Milestones 01.1, 02.1, 02.2, 02.3 & 02.4)** and **planned future capabilities**.
 
-### Implemented in Milestone 01 & 01.1 (Current)
+### Implemented in Milestones 01, 01.1, 02.1, 02.2, 02.3 & 02.4 (Current)
 
 - **Monorepo Orchestration**: Nx (`24.x`) with `pnpm` workspaces (`apps/*`, `packages/*`).
 - **Shared Configuration Package**: `packages/shared-config` (`@saas-engine/shared-config`) centralizing strict TypeScript, ESLint flat config + Nx module boundaries, and Prettier conventions.
 - **Platform Console**: `apps/console` (`@saas-engine/console`), a Next.js App Router application providing:
   - Separated public (`apps/console/src/lib/env.ts`) and `server-only` (`apps/console/src/lib/env.server.ts`) Zod environment validation — see [Environment & Configuration](environment.md).
   - Separated liveness (`GET /api/health`), readiness (`GET /api/health/ready`), and server-only internal diagnostics (`apps/console/src/lib/supabase/health.ts`) — see [Health, Readiness & Diagnostics](health-monitoring.md).
+  - Email/password authentication, email confirmation callback (`/auth/callback`), password recovery, Next.js 16 `proxy.ts` session refresh, protected `/dashboard` and `/profile` routes, and RLS-enforced profile editing — see [Authentication, Session Refresh & Profiles](authentication.md).
+  - Organization creation (`/organizations/new`), listing (`/organizations`), details/settings (`/organizations/[slug]`), member role management & invitations (`/organizations/[slug]/members`), invitation acceptance (`/invitations/accept`), Mailpit/SMTP email delivery, and persistent per-user active organization selection & sidebar switcher (`getActiveOrganizationContext`, `selectActiveOrganizationAction`, `OrganizationSwitcher`) — see [Organizations, Memberships & Invitations](organizations.md).
   - Responsive Overview (`/`) and Platform Status (`/status`) interfaces.
-- **Database Infrastructure**: Local Supabase CLI setup (`supabase/config.toml`, `supabase/seed.sql`, `supabase/migrations/`, and atomic `scripts/gen-supabase-types.mjs`).
-- **Verification & Delivery**: Vitest unit tests, Playwright E2E tests, multi-stage non-root `Dockerfile`, and GitHub Actions CI.
-- **Decisions**: Recorded in [ADR 0001](decisions/0001-foundation-stack.md) and [ADR 0002](decisions/0002-environment-and-health-hardening.md).
+- **Database Infrastructure & Identity/Tenancy Foundation (Milestones 02.1, 02.3 & 02.4)**:
+  - Local Supabase CLI setup (`supabase/config.toml`, `supabase/seed.sql`, `supabase/migrations/`, and atomic `scripts/gen-supabase-types.mjs`).
+  - Core multi-tenancy PostgreSQL schema (`public.profiles` including `active_organization_id`, `public.organizations`, `public.organization_memberships`, `public.organization_invitations`, enums `organization_role` and `invitation_status`), non-exposed `private` helper schema, triggers, atomic `create_organization()` and invitation RPCs, scoped `get_organization_members()` projection, and Row-Level Security (RLS) policies — see [Database Schema, Multi-Tenancy & RLS](database.md).
+- **Verification & Delivery**: Vitest unit tests, real PostgreSQL/Supabase Auth & RLS integration tests (`pnpm test:db`), Playwright E2E tests, multi-stage non-root `Dockerfile`, and GitHub Actions CI (`quality`, `e2e`, `db-security`).
+- **Decisions**: Recorded in [ADR 0001](decisions/0001-foundation-stack.md), [ADR 0002](decisions/0002-environment-and-health-hardening.md), [ADR 0003](decisions/0003-identity-tenancy-database-foundation.md), [ADR 0004](decisions/0004-organization-invitations-and-scoped-profiles.md), and [ADR 0005](decisions/0005-active-organization-preference.md).
 
 ### Planned Roadmap (Not Yet Implemented)
 
-The following capabilities are **explicitly out of scope for Milestone 01** and will be added incrementally in subsequent milestones:
+The following capabilities are **explicitly out of scope for Milestones 01–02.4** and will be added incrementally in subsequent milestones:
 
-- Central authentication and identity flows (Supabase Auth integration).
-- Organization-based multi-tenancy with PostgreSQL Row-Level Security (RLS).
-- Membership management, RBAC, and granular permissions.
+- OAuth providers, SSO, and multi-factor authentication (MFA).
 - Product registry and module/plugin lifecycle management.
 - Subscription management, feature entitlements, and usage metering.
 - Audit logging, notifications, developer SDK, and CLI tooling.

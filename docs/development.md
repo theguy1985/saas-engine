@@ -38,7 +38,7 @@ pnpm build
 pnpm --filter @saas-engine/console start
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) for the Overview dashboard and [http://localhost:3000/status](http://localhost:3000/status) for readiness status. See [Health, Readiness & Diagnostics](health-monitoring.md) for `/api/health` and `/api/health/ready` details.
+Visit [http://localhost:3000](http://localhost:3000) for the Overview dashboard, [http://localhost:3000/status](http://localhost:3000/status) for readiness status, and [http://localhost:3000/auth/sign-in](http://localhost:3000/auth/sign-in) for authentication. See [Health, Readiness & Diagnostics](health-monitoring.md) and [Authentication, Session Refresh & Profiles](authentication.md) for details.
 
 ---
 
@@ -86,13 +86,13 @@ pnpm exec supabase migration up
 
 ### 6. Generate TypeScript Database Types
 
-Once tables exist in `public` (in future milestones), generate strict TypeScript types directly from the local database:
+Generate strict TypeScript types directly from the local `public` schema:
 
 ```bash
 pnpm supabase:types
 ```
 
-This atomically writes `apps/console/src/types/database.types.ts` via a temporary file only after generation succeeds, preventing empty or truncated type files on error.
+This atomically writes `apps/console/src/types/database.types.ts` via a temporary file only after generation succeeds, preventing empty or truncated type files on error. See [Database Schema, Multi-Tenancy & RLS](database.md) for the schema, RLS policy behavior, and migration details.
 
 ### Local vs. Production Supabase Settings
 
@@ -116,6 +116,9 @@ pnpm exec supabase config validate
 
 # Unit tests (Vitest)
 pnpm test
+
+# Database schema & real PostgreSQL/Supabase RLS security tests (requires local Supabase)
+pnpm test:db
 
 # Production build
 pnpm build

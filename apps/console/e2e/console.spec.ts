@@ -53,11 +53,20 @@ test.describe("SaaS Engine Console", () => {
       checks: Record<string, string>;
     };
     expect(Object.keys(readinessJson)).toEqual(["status", "checks"]);
-    expect(readinessJson.checks).toEqual({
-      configuration: "ok",
-      supabase_auth: "not_configured",
-      database: "not_configured",
-    });
+    if (readinessJson.status === "ready") {
+      expect(readinessJson.checks).toEqual({
+        configuration: "ok",
+        supabase_auth: "ok",
+        database: "ok",
+      });
+    } else {
+      expect(readinessJson.status).toBe("degraded");
+      expect(readinessJson.checks).toEqual({
+        configuration: "ok",
+        supabase_auth: "not_configured",
+        database: "not_configured",
+      });
+    }
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);

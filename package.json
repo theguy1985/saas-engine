@@ -14,6 +14,7 @@
     "lint": "nx run-many -t lint",
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
+    "test:db": "nx run console:test:db",
     "test:e2e": "nx e2e console",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

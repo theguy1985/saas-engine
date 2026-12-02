@@ -50,6 +50,13 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "test:db": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm --filter @saas-engine/console test:db",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "e2e": {
       "executor": "nx:run-commands",
       "options": {

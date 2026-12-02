@@ -2,8 +2,8 @@
 
 An open-source, developer-first, modular SaaS platform foundation built to power multiple independent SaaS products on shared infrastructure, strict architectural boundaries, and Supabase PostgreSQL.
 
-> **Current Status — Milestone 01.1 (Hardened Foundation):**
-> This repository provides the hardened engineering foundation: Nx + pnpm monorepo, `apps/console` Next.js App Router interface, shared ESLint/TypeScript/Prettier presets, separated public and `server-only` Zod environment validation, three-tier health endpoints (`/api/health`, `/api/health/ready`, server-only diagnostics), local Supabase CLI workflow, Vitest, Playwright, non-root Docker, and GitHub Actions CI. Authentication, multi-tenancy, RBAC, billing, and module/plugin systems are **not implemented yet** and belong to upcoming milestones.
+> **Current Status — Milestone 02.4 (Active Organization Context & Switching):**
+> This repository builds on the hardened Milestone 01.1 foundation, Milestone 02.1 PostgreSQL RLS schema, Milestone 02.2 Supabase authentication, and Milestone 02.3 organization/invitation workflows with persistent per-user `active_organization_id` preference, server-only membership-verified active organization resolution (`getActiveOrganizationContext`), and an interactive console `OrganizationSwitcher`. Billing, OAuth/MFA, usage metering, and module/plugin systems are **not implemented yet** and belong to upcoming milestones.
 
 ---
 
@@ -15,7 +15,10 @@ Browse the full [Developer Documentation Catalogue](docs/README.md) or jump stra
 - [Development Guide](docs/development.md) — Prerequisites, local dev, standalone start, Supabase CLI workflow, testing, and Docker
 - [Environment & Configuration](docs/environment.md) — Public vs `server-only` env validation, URL protocol rules, and strict mode
 - [Health, Readiness & Diagnostics](docs/health-monitoring.md) — `/api/health`, `/api/health/ready`, `SELECT 1` probes, and redaction
-- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 and ADR 0002
+- [Database Schema, Multi-Tenancy & RLS](docs/database.md) — Profiles, organizations, memberships, roles, RLS policies, and security tests
+- [Authentication, Session Refresh & Profiles](docs/authentication.md) — Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, and profiles
+- [Organizations, Memberships & Invitations](docs/organizations.md) — Organization CRUD, role authority, invitation lifecycle, email delivery, and active-org switching
+- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 through ADR 0005
 - [Engineering & Documentation Rules](.agents/rules/documentation.md) — Mandatory doc-sync, security, database, and TypeScript rules
 
 ---
@@ -107,6 +110,7 @@ cp .env.example apps/console/.env.local
 | `pnpm lint`                                | Run ESLint and Nx module boundary checks across all projects  |
 | `pnpm typecheck`                           | Run TypeScript strict type checking across all projects       |
 | `pnpm test`                                | Execute Vitest unit tests                                     |
+| `pnpm test:db`                             | Execute real PostgreSQL/Supabase schema & RLS security tests  |
 | `pnpm test:e2e`                            | Execute Playwright end-to-end tests                           |
 | `pnpm format`                              | Format repository files with Prettier                         |
 | `pnpm format:check`                        | Verify Prettier formatting                                    |

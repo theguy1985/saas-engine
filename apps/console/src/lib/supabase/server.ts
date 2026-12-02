@@ -3,15 +3,16 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import type { Database } from "@/types/database.types";
 import { getPublicEnv } from "../env";
 import { getServerEnv } from "../env.server";
 
 /**
- * Creates a request-scoped Supabase client for Server Components and Route Handlers.
- * Uses only the publishable/anon key (never the service-role key).
+ * Creates a request-scoped Supabase client for Server Components, Server Actions,
+ * and Route Handlers. Uses only the publishable/anon key (never the service-role key).
  * Returns null when Supabase environment variables are not configured.
  */
-export async function createSupabaseServerClient(): Promise<SupabaseClient | null> {
+export async function createSupabaseServerClient(): Promise<SupabaseClient<Database> | null> {
   const publicEnv = getPublicEnv();
   const serverEnv = getServerEnv();
 
@@ -24,7 +25,7 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
 
   const cookieStore = await cookies();
 
-  return createServerClient(supabaseUrl, publishableKey, {
+  return createServerClient<Database>(supabaseUrl, publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

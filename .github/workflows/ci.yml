@@ -93,3 +93,58 @@ jobs:
           name: playwright-report
           path: apps/console/playwright-report
           retention-days: 7
+
+  db-security:
+    name: Database Schema & RLS Security Tests
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start local Supabase services
+        run: pnpm exec supabase start --exclude studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+
+      - name: Apply migrations to a clean database
+        run: pnpm supabase:reset
+
+      - name: Export local Supabase environment variables
+        run: |
+          node -e '
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+          const out = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "json"], { encoding: "utf8" });
+          const start = out.indexOf("{");
+          const end = out.lastIndexOf("}");
+          if (start === -1 || end === -1 || end < start) {
+            throw new Error("Failed to locate JSON in supabase status output.");
+          }
+          const status = JSON.parse(out.slice(start, end + 1));
+          if (!status.API_URL || !status.PUBLISHABLE_KEY || !status.DB_URL) {
+            throw new Error("Missing required Supabase status fields.");
+          }
+          fs.appendFileSync(process.env.GITHUB_ENV, [
+            `NEXT_PUBLIC_SUPABASE_URL=${status.API_URL}`,
+            `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${status.PUBLISHABLE_KEY}`,
+            `DATABASE_URL=${status.DB_URL}`,
+          ].join("\n") + "\n");
+          '
+
+      - name: Run database schema and RLS security tests
+        run: pnpm --filter @saas-engine/console test:db
+
+      - name: Stop local Supabase services
+        if: always()
+        run: pnpm supabase:stop || true

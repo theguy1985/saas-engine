@@ -27,16 +27,132 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            [_ in never]: never
+            "organization_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"organization_id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["organization_role"],"status": Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email": string,"expires_at": string,"id"?: string,"invited_by"?: string | null,"organization_id": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role": Database["public"]['Enums']["organization_role"],"status"?: Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role"?: Database["public"]['Enums']["organization_role"],"status"?: Database["public"]['Enums']["invitation_status"],"token_hash"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_invitations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_memberships": {
+                  Row: {
+                    "created_at": string,"id": string,"organization_id": string,"role": Database["public"]['Enums']["organization_role"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"organization_id": string,"role"?: Database["public"]['Enums']["organization_role"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"organization_id"?: string,"role"?: Database["public"]['Enums']["organization_role"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_memberships_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "active_organization_id": string | null,"avatar_url": string | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_organization_id"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active_organization_id"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_active_organization_id_fkey"
+      columns: ["active_organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "accept_organization_invitation":
+{ Args: { "token_hash_input": string }; Returns: {
+              "organization_id": string,"organization_slug": string,"role": Database["public"]['Enums']["organization_role"]
+            }[]
+                           },
+"create_organization":
+{ Args: { "org_name": string,"org_slug": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"name": string,
+"slug": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organizations"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_organization_invitation":
+{ Args: { "expires_in_hours"?: number,"invitee_email": string,"invitee_role": Database["public"]['Enums']["organization_role"],"target_organization_id": string,"token_hash_input": string }; Returns: {
+              "created_at": string,"email": string,"expires_at": string,"id": string,"organization_id": string,"role": Database["public"]['Enums']["organization_role"],"status": Database["public"]['Enums']["invitation_status"]
+            }[]
+                           },
+"get_organization_invitation_preview":
+{ Args: { "token_hash_input": string }; Returns: {
+              "effective_status": Database["public"]['Enums']["invitation_status"],"email_matches": boolean,"expires_at": string,"invitation_id": string,"organization_id": string,"organization_name": string,"organization_slug": string,"role": Database["public"]['Enums']["organization_role"]
+            }[]
+                           },
+"get_organization_members":
+{ Args: { "target_organization_id": string }; Returns: {
+              "avatar_url": string,"display_name": string,"joined_at": string,"role": Database["public"]['Enums']["organization_role"],"user_id": string
+            }[]
+                           },
+"is_organization_slug_available":
+{ Args: { "candidate_slug": string }; Returns: boolean
+                           },
+"revoke_organization_invitation":
+{ Args: { "target_invitation_id": string }; Returns: {
+              "email": string,"id": string,"organization_id": string,"revoked_at": string,"role": Database["public"]['Enums']["organization_role"],"status": Database["public"]['Enums']["invitation_status"]
+            }[]
+                           }
           }
           Enums: {
-            [_ in never]: never
+            "invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_role": "owner"|"admin"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -156,7 +272,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_role": ["owner", "admin", "member"]
           }
         }
 } as const

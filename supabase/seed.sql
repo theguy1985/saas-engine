@@ -3,10 +3,12 @@
 -- =============================================================================
 -- Executed automatically during `supabase db reset` (`pnpm supabase:reset`).
 --
--- Milestone 01 Scope:
---   No application, tenancy, or identity tables exist yet.
+-- Milestone 02.1 Scope:
+--   Core identity & multi-tenancy tables (`profiles`, `organizations`,
+--   `organization_memberships`) exist via migrations, with no default user rows
+--   seeded into `auth.users`.
 --   Do not manually modify Supabase-managed schemas (`auth`, `storage`).
---   Future milestones will add idempotent seed statements here for local
+--   Future milestones may add idempotent seed statements here for local
 --   platform defaults and development fixtures.
 -- =============================================================================
 
