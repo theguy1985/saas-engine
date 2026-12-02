@@ -61,3 +61,4 @@ Per [Documentation Rules](../.agents/rules/documentation.md), whenever you add a
 1. Update the affected documentation in the same change/PR.
 2. Register any new guide or ADR in this catalogue (`docs/README.md`).
 3. Verify formatting with `pnpm format:check`.
+
