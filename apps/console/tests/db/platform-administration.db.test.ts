@@ -12,6 +12,12 @@ import {
   getPlatformAdminContext,
   resolveProductAccess,
 } from "@/lib/platform/contracts.server";
+import { parseAuditFilterParams } from "@/lib/platform/operations";
+import {
+  getPlatformOperationalHealth,
+  getPlatformRegistryDiagnostics,
+  queryPlatformAuditEvents,
+} from "@/lib/platform/operations.server";
 import { createProductRegistry } from "@/lib/platform/modules";
 import { commercialFixtureModuleManifest } from "@/modules/fixtures/commercial-fixture.manifest";
 import { projectsModuleManifest } from "@/modules/projects/manifest";
@@ -253,6 +259,15 @@ describe("Milestone 03.4 — Platform Administration, Scoped RPCs & Audit Trail"
       .select("*");
     expect(ownerAuditRead.error).toBeNull();
     expect(ownerAuditRead.data).toEqual([]);
+
+    const anonAccessSummary = await anonClient.rpc("admin_get_product_access_summary");
+    expect(anonAccessSummary.error?.code).toBe("42501");
+
+    const ownerAccessSummary = await customerOwner.client.rpc("admin_get_product_access_summary");
+    expect(ownerAccessSummary.error?.code).toBe("42501");
+
+    const ownerAuditActors = await customerOwner.client.rpc("admin_list_audit_actors");
+    expect(ownerAuditActors.error?.code).toBe("42501");
   });
 
   it("supports idempotent SQL bootstrap, rejects revoked admins, and enforces super_admin vs operator separation", async () => {
@@ -526,5 +541,65 @@ describe("Milestone 03.4 — Platform Administration, Scoped RPCs & Audit Trail"
         WHERE actor_user_id = ${primaryAdmin.id}::uuid
       `,
     ).rejects.toThrow(/append-only/i);
+
+    // 8. Milestone 03.5 operational RPCs & server integration services:
+    //    - Aggregate access counts and audit actors work for super_admin & fail closed for revoked operator.
+    const accessSummaryRes = await primaryAdmin.client.rpc("admin_get_product_access_summary");
+    expect(accessSummaryRes.error).toBeNull();
+    const productSummary = accessSummaryRes.data?.find(
+      (row) => row.product_id === savedProduct!.id,
+    );
+    expect(Number(productSummary?.revoked_count ?? 0)).toBeGreaterThanOrEqual(1);
+
+    const actorsRes = await primaryAdmin.client.rpc("admin_list_audit_actors");
+    expect(actorsRes.error).toBeNull();
+    expect(actorsRes.data?.some((actor) => actor.user_id === primaryAdmin.id)).toBe(true);
+
+    const revokedSummaryRes = await secondaryOperator.client.rpc(
+      "admin_get_product_access_summary",
+    );
+    expect(revokedSummaryRes.error?.code).toBe("42501");
+
+    const revokedActorsRes = await secondaryOperator.client.rpc("admin_list_audit_actors");
+    expect(revokedActorsRes.error?.code).toBe("42501");
+
+    // Operational health integration check using authenticated admin RLS client.
+    const health = await getPlatformOperationalHealth(primaryAdmin.client);
+    expect(health.indicators.map((i) => i.id)).toEqual([
+      "liveness",
+      "readiness",
+      "database",
+      "supabase_auth",
+      "configuration",
+      "registry",
+      "catalog",
+      "recent_errors",
+    ]);
+    expect(health.indicators.find((i) => i.id === "liveness")?.state).toBe("healthy");
+    expect(health.indicators.find((i) => i.id === "database")?.state).toBe("healthy");
+
+    // Diagnostics integration check picks up the live DB catalog product & revoked count.
+    const diagnostics = await getPlatformRegistryDiagnostics(primaryAdmin.client);
+    expect(diagnostics.checked).toBe(true);
+    const diagRow = diagnostics.report.rows.find((row) => row.moduleId === testModuleId);
+    expect(diagRow?.revokedOrgCount).toBe(1);
+    expect(diagRow?.catalogStatus).toBe("published");
+
+    // Paginated & filtered audit query integration check.
+    const parsedFilter = parseAuditFilterParams({
+      actor: primaryAdmin.id,
+      action: "catalog.product_published",
+      pageSize: "10",
+    });
+    const auditPage = await queryPlatformAuditEvents(parsedFilter.filters, primaryAdmin.client);
+    expect(auditPage.queryError).toBeNull();
+    expect(auditPage.events.length).toBeGreaterThanOrEqual(1);
+    expect(auditPage.events[0]?.actorEmail).toBe(primaryAdmin.email);
+
+    const detailFilter = parseAuditFilterParams({
+      event: auditPage.events[0]!.id,
+    });
+    const detailQuery = await queryPlatformAuditEvents(detailFilter.filters, primaryAdmin.client);
+    expect(detailQuery.selectedEvent?.id).toBe(auditPage.events[0]!.id);
   });
 });

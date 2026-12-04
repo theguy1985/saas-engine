@@ -27,7 +27,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "organization_invitations": {
+            "iso_4217_currencies": {
+                  Row: {
+                    "code": string,"is_active": boolean,"minor_units": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"is_active"?: boolean,"minor_units": number
+                  }
+                  Update: {
+                    "code"?: string,"is_active"?: boolean,"minor_units"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"organization_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"organization_id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["organization_role"],"status": Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at": string
                   }
@@ -93,6 +107,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"organization_subscription_events": {
+                  Row: {
+                    "actor_type": Database["public"]['Enums']["subscription_actor_type"],"actor_user_id": string | null,"created_at": string,"event_type": string,"id": string,"metadata": NonNullable<Json>,"new_status": Database["public"]['Enums']["subscription_status"] | null,"organization_id": string,"previous_status": Database["public"]['Enums']["subscription_status"] | null,"subscription_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_type": Database["public"]['Enums']["subscription_actor_type"],"actor_user_id"?: string | null,"created_at"?: string,"event_type": string,"id"?: string,"metadata"?: NonNullable<Json>,"new_status"?: Database["public"]['Enums']["subscription_status"] | null,"organization_id": string,"previous_status"?: Database["public"]['Enums']["subscription_status"] | null,"subscription_id": string
+                  }
+                  Update: {
+                    "actor_type"?: Database["public"]['Enums']["subscription_actor_type"],"actor_user_id"?: string | null,"created_at"?: string,"event_type"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"new_status"?: Database["public"]['Enums']["subscription_status"] | null,"organization_id"?: string,"previous_status"?: Database["public"]['Enums']["subscription_status"] | null,"subscription_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_subscription_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organization_subscription_events_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "organization_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_subscriptions": {
+                  Row: {
+                    "billing_interval_snapshot": Database["public"]['Enums']["billing_interval"] | null,"cancel_at_period_end": boolean,"cancel_requested_at": string | null,"canceled_at": string | null,"created_at": string,"created_by": string | null,"currency_snapshot": string | null,"current_period_ends_at": string | null,"current_period_starts_at": string | null,"ended_at": string | null,"id": string,"organization_id": string,"plan_code_snapshot": string | null,"plan_id": string | null,"plan_name_snapshot": string | null,"plan_price_id": string | null,"product_id": string,"started_at": string | null,"status": Database["public"]['Enums']["subscription_status"],"trial_ends_at": string | null,"trial_starts_at": string | null,"unit_amount_minor_snapshot": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_interval_snapshot"?: Database["public"]['Enums']["billing_interval"] | null,"cancel_at_period_end"?: boolean,"cancel_requested_at"?: string | null,"canceled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_snapshot"?: string | null,"current_period_ends_at"?: string | null,"current_period_starts_at"?: string | null,"ended_at"?: string | null,"id"?: string,"organization_id": string,"plan_code_snapshot"?: string | null,"plan_id"?: string | null,"plan_name_snapshot"?: string | null,"plan_price_id"?: string | null,"product_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ends_at"?: string | null,"trial_starts_at"?: string | null,"unit_amount_minor_snapshot"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "billing_interval_snapshot"?: Database["public"]['Enums']["billing_interval"] | null,"cancel_at_period_end"?: boolean,"cancel_requested_at"?: string | null,"canceled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_snapshot"?: string | null,"current_period_ends_at"?: string | null,"current_period_starts_at"?: string | null,"ended_at"?: string | null,"id"?: string,"organization_id"?: string,"plan_code_snapshot"?: string | null,"plan_id"?: string | null,"plan_name_snapshot"?: string | null,"plan_price_id"?: string | null,"product_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"trial_ends_at"?: string | null,"trial_starts_at"?: string | null,"unit_amount_minor_snapshot"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_sub_currency_snapshot_fk"
+      columns: ["currency_snapshot"]
+isOneToOne: false
+      referencedRelation: "iso_4217_currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "org_sub_plan_price_fk"
+      columns: ["plan_price_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "product_plan_prices"
+      referencedColumns: ["id","plan_id"]
+    },{
+      foreignKeyName: "org_sub_plan_product_fk"
+      columns: ["plan_id","product_id"]
+isOneToOne: false
+      referencedRelation: "product_plans"
+      referencedColumns: ["id","product_id"]
+    },{
+      foreignKeyName: "organization_subscriptions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organization_subscriptions_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "platform_products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organizations": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"name": string,"slug": string,"updated_at": string
@@ -149,6 +233,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"product_plan_prices": {
+                  Row: {
+                    "billing_interval": Database["public"]['Enums']["billing_interval"],"created_at": string,"created_by": string | null,"currency": string,"effective_from": string | null,"effective_until": string | null,"id": string,"plan_id": string,"published_at": string | null,"retired_at": string | null,"status": Database["public"]['Enums']["plan_price_status"],"unit_amount_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_interval": Database["public"]['Enums']["billing_interval"],"created_at"?: string,"created_by"?: string | null,"currency": string,"effective_from"?: string | null,"effective_until"?: string | null,"id"?: string,"plan_id": string,"published_at"?: string | null,"retired_at"?: string | null,"status"?: Database["public"]['Enums']["plan_price_status"],"unit_amount_minor": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "billing_interval"?: Database["public"]['Enums']["billing_interval"],"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from"?: string | null,"effective_until"?: string | null,"id"?: string,"plan_id"?: string,"published_at"?: string | null,"retired_at"?: string | null,"status"?: Database["public"]['Enums']["plan_price_status"],"unit_amount_minor"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_plan_prices_currency_fk"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "iso_4217_currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "product_plan_prices_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "product_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_plans": {
+                  Row: {
+                    "archived_at": string | null,"code": string,"created_at": string,"created_by": string | null,"description": string | null,"display_order": number,"id": string,"name": string,"product_id": string,"published_at": string | null,"status": Database["public"]['Enums']["product_plan_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"code": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"display_order"?: number,"id"?: string,"name": string,"product_id": string,"published_at"?: string | null,"status"?: Database["public"]['Enums']["product_plan_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"display_order"?: number,"id"?: string,"name"?: string,"product_id"?: string,"published_at"?: string | null,"status"?: Database["public"]['Enums']["product_plan_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_plans_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "platform_products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "active_organization_id": string | null,"avatar_url": string | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
@@ -200,6 +330,54 @@ isOneToOne: false
               "organization_id": string,"organization_slug": string,"role": Database["public"]['Enums']["organization_role"]
             }[]
                            },
+"admin_create_product_plan":
+{ Args: { "p_code": string,"p_description"?: string,"p_display_order"?: number,"p_name": string,"p_product_id": string }; Returns: {
+              "archived_at": string | null,
+"code": string,
+"created_at": string,
+"created_by": string | null,
+"description": string | null,
+"display_order": number,
+"id": string,
+"name": string,
+"product_id": string,
+"published_at": string | null,
+"status": Database["public"]['Enums']["product_plan_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plans"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_create_product_plan_price":
+{ Args: { "p_billing_interval": Database["public"]['Enums']["billing_interval"],"p_currency": string,"p_effective_from"?: string,"p_effective_until"?: string,"p_plan_id": string,"p_unit_amount_minor": number }; Returns: {
+              "billing_interval": Database["public"]['Enums']["billing_interval"],
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"effective_from": string | null,
+"effective_until": string | null,
+"id": string,
+"plan_id": string,
+"published_at": string | null,
+"retired_at": string | null,
+"status": Database["public"]['Enums']["plan_price_status"],
+"unit_amount_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plan_prices"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_get_product_access_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "enabled_count": number,"product_id": string,"revoked_count": number,"suspended_count": number
+            }[]
+                           },
 "admin_grant_platform_administrator":
 { Args: { "target_email": string,"target_role": Database["public"]['Enums']["platform_admin_role"] }; Returns: {
               "created_at": string,
@@ -221,6 +399,11 @@ isOneToOne: false
 "admin_list_administrators":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"display_name": string,"email": string,"id": string,"revoked_at": string,"role": Database["public"]['Enums']["platform_admin_role"],"status": Database["public"]['Enums']["platform_admin_status"],"updated_at": string,"user_id": string
+            }[]
+                           },
+"admin_list_audit_actors":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string,"email": string,"user_id": string
             }[]
                            },
 "admin_list_organization_product_access":
@@ -249,6 +432,49 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"admin_list_product_plan_prices":
+{ Args: { "p_plan_id"?: string }; Returns: {
+              "billing_interval": Database["public"]['Enums']["billing_interval"],
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"effective_from": string | null,
+"effective_until": string | null,
+"id": string,
+"plan_id": string,
+"published_at": string | null,
+"retired_at": string | null,
+"status": Database["public"]['Enums']["plan_price_status"],
+"unit_amount_minor": number,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "product_plan_prices"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"admin_list_product_plans":
+{ Args: { "p_product_id"?: string }; Returns: {
+              "archived_at": string | null,
+"code": string,
+"created_at": string,
+"created_by": string | null,
+"description": string | null,
+"display_order": number,
+"id": string,
+"name": string,
+"product_id": string,
+"published_at": string | null,
+"status": Database["public"]['Enums']["product_plan_status"],
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "product_plans"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "admin_manage_platform_administrator":
 { Args: { "next_role"?: Database["public"]['Enums']["platform_admin_role"],"operation": string,"target_admin_id": string }; Returns: {
               "created_at": string,
@@ -264,6 +490,50 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "platform_administrators"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_publish_product_plan_price":
+{ Args: { "p_effective_from"?: string,"p_price_id": string }; Returns: {
+              "billing_interval": Database["public"]['Enums']["billing_interval"],
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"effective_from": string | null,
+"effective_until": string | null,
+"id": string,
+"plan_id": string,
+"published_at": string | null,
+"retired_at": string | null,
+"status": Database["public"]['Enums']["plan_price_status"],
+"unit_amount_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plan_prices"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_retire_product_plan_price":
+{ Args: { "p_price_id": string }; Returns: {
+              "billing_interval": Database["public"]['Enums']["billing_interval"],
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"effective_from": string | null,
+"effective_until": string | null,
+"id": string,
+"plan_id": string,
+"published_at": string | null,
+"retired_at": string | null,
+"status": Database["public"]['Enums']["plan_price_status"],
+"unit_amount_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plan_prices"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -301,6 +571,70 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_transition_product_plan_status":
+{ Args: { "p_plan_id": string,"p_target_status": Database["public"]['Enums']["product_plan_status"] }; Returns: {
+              "archived_at": string | null,
+"code": string,
+"created_at": string,
+"created_by": string | null,
+"description": string | null,
+"display_order": number,
+"id": string,
+"name": string,
+"product_id": string,
+"published_at": string | null,
+"status": Database["public"]['Enums']["product_plan_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plans"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_update_draft_product_plan":
+{ Args: { "p_clear_description"?: boolean,"p_description"?: string,"p_display_order"?: number,"p_name"?: string,"p_plan_id": string }; Returns: {
+              "archived_at": string | null,
+"code": string,
+"created_at": string,
+"created_by": string | null,
+"description": string | null,
+"display_order": number,
+"id": string,
+"name": string,
+"product_id": string,
+"published_at": string | null,
+"status": Database["public"]['Enums']["product_plan_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plans"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_update_draft_product_plan_price":
+{ Args: { "p_billing_interval": Database["public"]['Enums']["billing_interval"],"p_currency": string,"p_effective_from"?: string,"p_effective_until"?: string,"p_price_id": string,"p_unit_amount_minor": number }; Returns: {
+              "billing_interval": Database["public"]['Enums']["billing_interval"],
+"created_at": string,
+"created_by": string | null,
+"currency": string,
+"effective_from": string | null,
+"effective_until": string | null,
+"id": string,
+"plan_id": string,
+"published_at": string | null,
+"retired_at": string | null,
+"status": Database["public"]['Enums']["plan_price_status"],
+"unit_amount_minor": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "product_plan_prices"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_organization":
 { Args: { "org_name": string,"org_slug": string }; Returns: {
               "created_at": string,
@@ -321,6 +655,38 @@ isOneToOne: false
               "created_at": string,"email": string,"expires_at": string,"id": string,"organization_id": string,"role": Database["public"]['Enums']["organization_role"],"status": Database["public"]['Enums']["invitation_status"]
             }[]
                            },
+"create_organization_subscription":
+{ Args: { "p_initial_status"?: Database["public"]['Enums']["subscription_status"],"p_metadata"?: Json,"p_organization_id": string,"p_period_ends_at"?: string,"p_period_starts_at"?: string,"p_plan_id": string,"p_plan_price_id": string,"p_product_id": string,"p_trial_ends_at"?: string }; Returns: {
+              "billing_interval_snapshot": Database["public"]['Enums']["billing_interval"] | null,
+"cancel_at_period_end": boolean,
+"cancel_requested_at": string | null,
+"canceled_at": string | null,
+"created_at": string,
+"created_by": string | null,
+"currency_snapshot": string | null,
+"current_period_ends_at": string | null,
+"current_period_starts_at": string | null,
+"ended_at": string | null,
+"id": string,
+"organization_id": string,
+"plan_code_snapshot": string | null,
+"plan_id": string | null,
+"plan_name_snapshot": string | null,
+"plan_price_id": string | null,
+"product_id": string,
+"started_at": string | null,
+"status": Database["public"]['Enums']["subscription_status"],
+"trial_ends_at": string | null,
+"trial_starts_at": string | null,
+"unit_amount_minor_snapshot": number | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organization_subscriptions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "get_organization_invitation_preview":
 { Args: { "token_hash_input": string }; Returns: {
               "effective_status": Database["public"]['Enums']["invitation_status"],"email_matches": boolean,"expires_at": string,"invitation_id": string,"organization_id": string,"organization_name": string,"organization_slug": string,"role": Database["public"]['Enums']["organization_role"]
@@ -341,7 +707,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "catalog_product_status": "draft"|"published"|"retired","invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_product_access_status": "enabled"|"suspended"|"revoked","organization_role": "owner"|"admin"|"member","platform_admin_role": "super_admin"|"operator","platform_admin_status": "active"|"revoked","project_status": "active"|"archived"
+            "billing_interval": "monthly"|"annual","catalog_product_status": "draft"|"published"|"retired","invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_product_access_status": "enabled"|"suspended"|"revoked","organization_role": "owner"|"admin"|"member","plan_price_status": "draft"|"published"|"retired","platform_admin_role": "super_admin"|"operator","platform_admin_status": "active"|"revoked","product_plan_status": "draft"|"published"|"archived","project_status": "active"|"archived","subscription_actor_type": "organization_member"|"platform_admin"|"system","subscription_status": "pending"|"trialing"|"active"|"past_due"|"suspended"|"canceled"|"expired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -461,7 +827,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "catalog_product_status": ["draft", "published", "retired"],"invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_product_access_status": ["enabled", "suspended", "revoked"],"organization_role": ["owner", "admin", "member"],"platform_admin_role": ["super_admin", "operator"],"platform_admin_status": ["active", "revoked"],"project_status": ["active", "archived"]
+            "billing_interval": ["monthly", "annual"],"catalog_product_status": ["draft", "published", "retired"],"invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_product_access_status": ["enabled", "suspended", "revoked"],"organization_role": ["owner", "admin", "member"],"plan_price_status": ["draft", "published", "retired"],"platform_admin_role": ["super_admin", "operator"],"platform_admin_status": ["active", "revoked"],"product_plan_status": ["draft", "published", "archived"],"project_status": ["active", "archived"],"subscription_actor_type": ["organization_member", "platform_admin", "system"],"subscription_status": ["pending", "trialing", "active", "past_due", "suspended", "canceled", "expired"]
           }
         }
 } as const

@@ -4,7 +4,14 @@ import type { ComposedNavigationItem, ProductModuleManifest } from "./contracts"
 import { composeProductNavigationItems, createProductRegistry } from "./modules";
 
 function isCommercialFixtureEnabled(): boolean {
-  return typeof process !== "undefined" && process.env?.ENABLE_COMMERCIAL_TEST_FIXTURE === "1";
+  if (typeof process === "undefined" || !process.env) {
+    return false;
+  }
+  // Never activate development/test fixture modules in production deployments or strict mode.
+  if (process.env.NODE_ENV === "production" || process.env.STRICT_ENV_VALIDATION === "true") {
+    return false;
+  }
+  return process.env.ENABLE_COMMERCIAL_TEST_FIXTURE === "1";
 }
 
 function getStaticDeploymentManifests(): readonly ProductModuleManifest[] {

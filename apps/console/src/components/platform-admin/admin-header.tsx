@@ -7,7 +7,8 @@ interface PlatformAdminHeaderProps {
   title: string;
   description: string;
   role: PlatformAdminRole;
-  activeSection: "overview" | "catalog" | "organizations" | "administrators" | "audit";
+  activeSection:
+    "overview" | "diagnostics" | "catalog" | "organizations" | "administrators" | "audit";
 }
 
 export function PlatformAdminHeader({
@@ -18,6 +19,7 @@ export function PlatformAdminHeader({
 }: PlatformAdminHeaderProps) {
   const links = [
     { id: "overview" as const, href: "/platform-admin", label: "Overview" },
+    { id: "diagnostics" as const, href: "/platform-admin/diagnostics", label: "Diagnostics" },
     { id: "catalog" as const, href: "/platform-admin/catalog", label: "Catalog" },
     {
       id: "organizations" as const,

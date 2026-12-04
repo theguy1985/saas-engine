@@ -2,7 +2,7 @@
 
 Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue to navigate architecture guides, local setup workflows, security references, architectural decisions, and contributor rules.
 
-> **Current Milestone:** `03.4` (Platform Administration & Product Operations). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, persistent active-organization switching, organization-scoped projects, static product module registry, customer-facing product catalog (`/products`), fail-closed organization product access control, and database-backed internal platform administration (`/platform-admin`, controlled allowlist bootstrap, role separation, scoped operator RPCs, and append-only audit log) are implemented. Billing plans, subscriptions, invoices, entitlements, and usage metering belong to future milestones.
+> **Current Milestone:** `04.1` (Subscription Domain Model). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, persistent active-organization switching, organization-scoped projects, static product module registry, customer-facing product catalog (`/products`), fail-closed organization product access control, internal platform administration & operational readiness (`/platform-admin`), and the provider-independent organization subscription domain (`organization_subscriptions`, append-only `organization_subscription_events`, `/organizations/[slug]/subscriptions`) are implemented. Billing providers, checkout, pricing plans, invoices, and usage metering belong to future milestones.
 
 ---
 
@@ -22,7 +22,8 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | Understand the product module registry, manifest, and platform contracts | [Product Module Registry & Composition](product-modules.md)                       |
 | Understand the commercial catalog, access rules, and access resolver     | [Product Catalog & Organization Product Access](product-catalog-and-access.md)    |
 | Configure platform admin bootstrap, role matrix, or audit recovery       | [Platform Administration & Product Operations](platform-administration.md)        |
-| Configure platform admin bootstrap, role matrix, or audit recovery       | [Platform Administration & Product Operations](platform-administration.md)        |
+| Monitor health states, run diagnostics, inspect audits, or recover ops   | [Platform Operations & Readiness Guide](platform-operations.md)                   |
+| Understand subscription states, retention, and product-access separation | [Subscription Domain Model](subscription-domain.md)                               |
 | Build and run the production Docker container                            | [Development Guide — Docker Build & Run](development.md#4-docker-build--run)      |
 | Review why key technical choices were made                               | [Architecture Decision Records](#architecture-decision-records-adrs)              |
 | Check mandatory coding, security, and doc-sync rules                     | [Engineering Rules](#engineering-rules)                                           |
@@ -47,6 +48,8 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | [Product Module Registry & Composition](product-modules.md)                    | Developers & architects | Static product registry, manifest contract, grouped navigation, and isolation rules      |
 | [Product Catalog & Organization Product Access](product-catalog-and-access.md) | Developers & operators  | Product catalog lifecycle, internal vs. commercial modules, org access RLS, and resolver |
 | [Platform Administration & Product Operations](platform-administration.md)     | Operators & developers  | Controlled admin bootstrap, role separation, narrow scoped RPCs, audit trail & recovery  |
+| [Platform Operations & Readiness Guide](platform-operations.md)                | Operators & SREs        | Health states, registry/catalog diagnostics, filtered audits, playbooks & deployment     |
+| [Subscription Domain Model](subscription-domain.md)                            | Architects & developers | Provider-independent subscription lifecycle, RLS, event ledger, and access boundaries    |
 
 ### Architecture Decision Records (ADRs)
 
@@ -61,7 +64,8 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | [ADR 0007: Static Product Module Registry & Composition](decisions/0007-product-module-registry-and-composition.md)           | Accepted | Static module manifests, platform contracts facade, grouped navigation, access & admin isolation boundaries                |
 | [ADR 0008: Product Catalog & Organization Product Access](decisions/0008-product-catalog-and-organization-access.md)          | Accepted | Internal vs. commercial modules, read-only client catalog/access RLS, and fail-closed `resolveProductAccess()`             |
 | [ADR 0009: Platform Administration & Audit Trail](decisions/0009-platform-administration-and-audit-trail.md)                  | Accepted | Allowlist bootstrap, DB-backed roles, narrow scoped SECURITY DEFINER RPCs, append-only audit trail                         |
-| [ADR 0009: Platform Administration & Audit Trail](decisions/0009-platform-administration-and-audit-trail.md)                  | Accepted | Allowlist bootstrap, DB-backed roles, narrow scoped SECURITY DEFINER RPCs, append-only audit trail                         |
+| [ADR 0010: Platform Operational Readiness](decisions/0010-platform-operational-readiness.md)                                  | Accepted | Operational health dashboard, bounded audit viewer, read-only access summary & actor RPCs, production fixture guard        |
+| [ADR 0011: Subscription Domain Model](decisions/0011-subscription-domain-model.md)                                            | Accepted | Seven-state lifecycle, partial unique open constraint, RESTRICT history retention, read-only RLS + private routines        |
 
 ### Engineering Rules
 

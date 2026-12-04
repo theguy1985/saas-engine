@@ -197,6 +197,11 @@ export function ConsoleShell({
               </p>
               {[
                 { id: "admin.overview", href: "/platform-admin", label: "Admin Console" },
+                {
+                  id: "admin.diagnostics",
+                  href: "/platform-admin/diagnostics",
+                  label: "Diagnostics",
+                },
                 { id: "admin.catalog", href: "/platform-admin/catalog", label: "Catalog Admin" },
                 {
                   id: "admin.orgs",
@@ -258,7 +263,7 @@ export function ConsoleShell({
             </div>
           )}
           <div>
-            <p className="font-medium text-[var(--foreground)]">Milestone 03.4</p>
+            <p className="font-medium text-[var(--foreground)]">Milestone 03.5</p>
             <p className="mt-1">Environment: {nodeEnv}</p>
           </div>
         </div>

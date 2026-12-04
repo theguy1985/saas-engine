@@ -13,6 +13,7 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
   test("protects all platform-admin routes from unauthenticated visitors", async ({ page }) => {
     const adminRoutes = [
       "/platform-admin",
+      "/platform-admin/diagnostics",
       "/platform-admin/bootstrap",
       "/platform-admin/catalog",
       "/platform-admin/organizations",
@@ -64,6 +65,9 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
       await page.goto("/platform-admin");
       await expect(page.getByTestId("platform-admin-denied")).toBeVisible();
 
+      await page.goto("/platform-admin/diagnostics");
+      await expect(page.getByTestId("platform-admin-denied")).toBeVisible();
+
       await page.goto("/platform-admin/bootstrap");
       await expect(page.getByTestId("platform-admin-denied")).toBeVisible();
     } finally {
@@ -80,6 +84,7 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
     browser,
     request,
   }) => {
+    test.slow();
     const readinessRes = await request.get("/api/health/ready");
     const readiness = (await readinessRes.json()) as {
       checks?: { supabase_auth?: string; database?: string };
@@ -180,24 +185,44 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
       await adminPage.goto("/platform-admin");
       await expect(adminPage.getByTestId("platform-admin-denied")).toBeVisible();
 
-      // 2. Allowlisted super_admin completes bootstrap and sees Platform Admin navigation.
+      // 2. Allowlisted super_admin completes bootstrap and sees Platform Admin navigation + health dashboard.
       await adminPage.goto("/platform-admin/bootstrap");
       await adminPage.getByRole("button", { name: "Activate administrator access" }).click();
       await expect(adminPage).toHaveURL(/\/platform-admin(?:\?status=bootstrapped)?$/);
       await expect(adminPage.getByTestId("nav-group-platform-admin")).toBeVisible();
       await expect(adminPage.getByTestId("platform-admin-role-badge")).toHaveText("Super Admin");
+      await expect(adminPage.getByTestId("platform-health-dashboard")).toBeVisible();
+      await expect(adminPage.getByTestId("health-state-liveness")).toHaveText("Healthy");
+      await expect(adminPage.getByTestId("health-state-database")).toHaveText("Healthy");
+      const overviewContent = await adminPage.content();
+      expect(overviewContent).not.toContain("postgresql://");
+      expect(overviewContent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+
+      // Check initial Diagnostics state before publishing commercial-fixture.
+      await adminPage
+        .getByTestId("nav-group-platform-admin")
+        .getByRole("link", { name: "Diagnostics" })
+        .click();
+      await expect(adminPage.getByTestId("platform-admin-diagnostics")).toBeVisible();
+      await expect(adminPage.getByTestId("diagnostic-row-projects")).toBeVisible();
+      await expect(adminPage.getByTestId("diagnostic-status-projects")).toHaveText("Healthy");
+      await expect(
+        adminPage.getByTestId("diagnostic-issue-commercial_missing_catalog"),
+      ).toBeVisible();
 
       // 3. Publish commercial-fixture module via /platform-admin/catalog.
       await adminPage
         .getByTestId("nav-group-platform-admin")
         .getByRole("link", { name: "Catalog" })
         .click();
-      await expect(adminPage).toHaveURL(/\/platform-admin\/catalog$/);
+      await expect(adminPage).toHaveURL(/\/platform-admin\/catalog$/, { timeout: 15_000 });
       await adminPage
         .getByTestId("admin-catalog-module-commercial-fixture")
         .getByRole("link", { name: "Manage lifecycle" })
         .click();
-      await expect(adminPage).toHaveURL(/\/platform-admin\/catalog\/commercial-fixture$/);
+      await expect(adminPage).toHaveURL(/\/platform-admin\/catalog\/commercial-fixture$/, {
+        timeout: 15_000,
+      });
       await adminPage.getByRole("button", { name: "Publish product" }).click();
       await expect(adminPage.getByText(/published/i).first()).toBeVisible();
 
@@ -261,11 +286,18 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
 
       await operatorPage.goto("/platform-admin");
       await expect(operatorPage.getByTestId("platform-admin-role-badge")).toHaveText("Operator");
+      await expect(operatorPage.getByTestId("platform-health-dashboard")).toBeVisible();
       await expect(
         operatorPage
           .getByTestId("nav-group-platform-admin")
           .getByRole("link", { name: "Administrators" }),
       ).toHaveCount(0);
+
+      await operatorPage.goto("/platform-admin/diagnostics");
+      await expect(operatorPage.getByTestId("platform-admin-diagnostics")).toBeVisible();
+      await expect(
+        operatorPage.getByTestId("diagnostic-access-counts-commercial-fixture"),
+      ).toHaveText("1 / 0 / 0");
 
       await operatorPage.goto("/platform-admin/administrators");
       await expect(operatorPage.getByTestId("platform-admin-denied")).toBeVisible();
@@ -310,14 +342,28 @@ test.describe("Milestone 03.4 — Platform Administration & Product Operations",
       await operatorPage.goto("/platform-admin/bootstrap");
       await expect(operatorPage.getByTestId("platform-admin-denied")).toBeVisible();
 
-      // 7. Audit trail records actions in platform-admin UI.
+      // 7. Audit trail filters, pagination, and detail inspection work cleanly without exposing secrets.
       await adminPage
         .getByTestId("nav-group-platform-admin")
         .getByRole("link", { name: "Audit Trail" })
         .click();
       await expect(adminPage.getByTestId("platform-admin-audit")).toBeVisible();
-      await expect(adminPage.getByText("admin.bootstrapped").first()).toBeVisible();
-      await expect(adminPage.getByText("org_access.revoked").first()).toBeVisible();
+      await expect(
+        adminPage.locator("tbody tr", { hasText: "admin.bootstrapped" }).first(),
+      ).toBeVisible();
+      await expect(
+        adminPage.locator("tbody tr", { hasText: "org_access.revoked" }).first(),
+      ).toBeVisible();
+      await expect(adminPage.getByTestId("audit-pagination")).toBeVisible();
+
+      await adminPage.getByLabel("Action").selectOption("org_access.enabled");
+      await adminPage.getByLabel("Page Size").selectOption("10");
+      await adminPage.getByRole("button", { name: "Apply filters" }).click();
+      await expect(adminPage).toHaveURL(/action=org_access\.enabled/);
+      await expect(adminPage.getByTestId("audit-total-count")).toContainText("1 matching event");
+      await adminPage.getByRole("link", { name: "View details" }).first().click();
+      await expect(adminPage.getByTestId("audit-event-detail")).toBeVisible();
+      await expect(adminPage.getByTestId("audit-event-detail")).toContainText("commercial-fixture");
     } finally {
       await Promise.allSettled([
         adminContext.close(),

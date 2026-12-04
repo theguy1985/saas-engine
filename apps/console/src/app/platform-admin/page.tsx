@@ -3,12 +3,14 @@ import { ArrowRight } from "lucide-react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { AdminAccessDenied } from "@/components/platform-admin/admin-access-denied";
 import { PlatformAdminHeader } from "@/components/platform-admin/admin-header";
+import { HealthDashboardPanel } from "@/components/platform-admin/health-dashboard-panel";
 import {
   listAdminAuditEvents,
   listAdminCatalogState,
   listAdminOrganizations,
   requirePlatformAdmin,
 } from "@/lib/platform/admin.server";
+import { getPlatformOperationalHealth } from "@/lib/platform/operations.server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,8 @@ export default async function PlatformAdminOverviewPage({
   const params = await searchParams;
   const statusParam = typeof params.status === "string" ? params.status : undefined;
 
-  const [catalogState, organizations, auditEvents] = await Promise.all([
+  const [health, catalogState, organizations, auditEvents] = await Promise.all([
+    getPlatformOperationalHealth(),
     listAdminCatalogState(),
     listAdminOrganizations(),
     listAdminAuditEvents(5),
@@ -41,7 +44,7 @@ export default async function PlatformAdminOverviewPage({
     <div className="space-y-8" data-testid="platform-admin-overview">
       <PlatformAdminHeader
         title="Platform Operations Overview"
-        description="Manage commercial catalog lifecycle, customer organization product access, and audit events independently of tenant workspace roles."
+        description="Monitor platform readiness, manage commercial catalog lifecycle, administer customer organization product access, and inspect audit history."
         role={guard.admin.adminRole}
         activeSection="overview"
       />
@@ -56,9 +59,11 @@ export default async function PlatformAdminOverviewPage({
       {catalogState.consistencyIssues.length > 0 && (
         <FormAlert
           variant="error"
-          message={`${catalogState.consistencyIssues.length} registry/catalog consistency issue(s) detected. Review Catalog management.`}
+          message={`${catalogState.consistencyIssues.length} registry/catalog consistency issue(s) detected. Review Catalog or Diagnostics.`}
         />
       )}
+
+      <HealthDashboardPanel health={health} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">

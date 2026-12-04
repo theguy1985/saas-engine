@@ -25,6 +25,7 @@ describe("parseServerEnv", () => {
       databaseUrl: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
       hasServiceRoleKey: true,
       strictMode: false,
+      commercialTestFixtureRequested: false,
     });
     expect(JSON.stringify(env)).not.toContain("super-secret-service-role-key");
   });
@@ -41,6 +42,7 @@ describe("parseServerEnv", () => {
       databaseUrl: null,
       hasServiceRoleKey: false,
       strictMode: false,
+      commercialTestFixtureRequested: false,
     });
   });
 

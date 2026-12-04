@@ -76,6 +76,13 @@ export default async function OrganizationDetailPage({
               <span>Members &amp; Invitations</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+            <Link
+              href={`/organizations/${organization.slug}/subscriptions`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3.5 py-1.5 text-sm font-medium hover:bg-[var(--muted)]"
+            >
+              <span>Subscriptions</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </header>

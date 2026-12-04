@@ -26,6 +26,7 @@ const eslintConfig = [
       "src/lib/auth/**/*.{ts,tsx}",
       "src/lib/organizations/**/*.{ts,tsx}",
       "src/lib/profiles/**/*.{ts,tsx}",
+      "src/lib/subscriptions/**/*.{ts,tsx}",
       "src/lib/supabase/**/*.{ts,tsx}",
       "src/lib/platform/contracts*.ts",
       "src/lib/platform/catalog*.ts",

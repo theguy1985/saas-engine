@@ -109,16 +109,75 @@ export function canTransitionOrganizationAccessStatus(
   return false;
 }
 
-const DISALLOWED_AUDIT_METADATA_KEYS = new Set([
-  "password",
-  "token",
-  "token_hash",
-  "secret",
-  "smtp_pass",
-  "service_role_key",
-  "allowlist",
-  "email_allowlist",
+const DISALLOWED_AUDIT_METADATA_TOKENS = new Set([
+  "email",
+  "phone",
+  "address",
+  "ssn",
+  "passwd",
+  "jwt",
+  "bearer",
 ]);
+
+const SENSITIVE_KEY_COMPACT_FRAGMENTS = [
+  "password",
+  "secret",
+  "token",
+  "apikey",
+  "servicerole",
+  "cookie",
+  "allowlist",
+  "privatekey",
+  "authorization",
+  "credential",
+] as const;
+
+export function isSensitiveAuditMetadataKey(key: string): boolean {
+  const lowered = key.trim().toLowerCase();
+  const canonicalTokens = lowered
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .split("_")
+    .filter(Boolean);
+  const compact = lowered.replace(/[^a-z0-9]+/g, "");
+
+  if (DISALLOWED_AUDIT_METADATA_TOKENS.has(compact)) {
+    return true;
+  }
+  if (canonicalTokens.some((token) => DISALLOWED_AUDIT_METADATA_TOKENS.has(token))) {
+    return true;
+  }
+  return SENSITIVE_KEY_COMPACT_FRAGMENTS.some((fragment) => compact.includes(fragment));
+}
+
+export function sanitizeAuditMetadata(
+  raw: unknown,
+): Record<string, string | number | boolean | null> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return {};
+  }
+
+  const sanitized: Record<string, string | number | boolean | null> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (isSensitiveAuditMetadataKey(key)) {
+      sanitized[key] = "[REDACTED]";
+      continue;
+    }
+
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean" ||
+      value === null
+    ) {
+      sanitized[key] =
+        typeof value === "string" && value.length > 200 ? `${value.slice(0, 197)}...` : value;
+    } else {
+      sanitized[key] = "[COMPLEX_REDACTED]";
+    }
+  }
+  return sanitized;
+}
 
 export const auditMetadataSchema = z
   .record(
@@ -128,7 +187,7 @@ export const auditMetadataSchema = z
   .refine(
     (record) =>
       Object.keys(record).length <= 16 &&
-      Object.keys(record).every((key) => !DISALLOWED_AUDIT_METADATA_KEYS.has(key.toLowerCase())),
+      Object.keys(record).every((key) => !isSensitiveAuditMetadataKey(key)),
     {
       message: "Audit metadata contains disallowed keys or exceeds field limits.",
     },
@@ -210,6 +269,43 @@ export function mapPlatformAdminError(
 
   if (msg.includes("revoked administrator records cannot be reactivated via bootstrap")) {
     return "This administrator account was revoked and cannot be reactivated through bootstrap.";
+  }
+
+  if (error.code === "23P01" || msg.includes("no_overlapping_published_prices")) {
+    return "A published price already exists for this plan, interval, and currency during that effective window.";
+  }
+
+  if (msg.includes("iso 4217") || msg.includes("iso_4217") || msg.includes("currency")) {
+    return "Currency must be an active ISO 4217 currency code.";
+  }
+
+  if (msg.includes("only draft") && msg.includes("price")) {
+    return "Only draft plan prices can be edited.";
+  }
+
+  if (msg.includes("only draft") && msg.includes("plan")) {
+    return "Only draft product plans can be edited.";
+  }
+
+  if (
+    msg.includes("immutable") ||
+    msg.includes("cannot revert") ||
+    msg.includes("retired plans") ||
+    msg.includes("retired prices")
+  ) {
+    return "Published and retired plans or prices cannot be modified or reverted to draft.";
+  }
+
+  if (msg.includes("internal") && msg.includes("plan")) {
+    return "Internal reference modules cannot define commercial plans.";
+  }
+
+  if (error.code === "22023") {
+    return "The submitted platform input failed validation.";
+  }
+
+  if (error.code === "23514") {
+    return "The submitted platform values violate domain constraints.";
   }
 
   if (error.code === "23505") {

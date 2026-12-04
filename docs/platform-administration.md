@@ -85,6 +85,8 @@ Rather than creating a blanket `SUPABASE_SERVICE_ROLE_KEY` super-client inside S
 - `public.admin_list_administrators()` (`super_admin` only)
 - `public.admin_grant_platform_administrator(target_email, target_role)` (`super_admin` only)
 - `public.admin_manage_platform_administrator(target_admin_id, operation, next_role)` (`super_admin` only)
+- `public.admin_get_product_access_summary()` (`super_admin` or `operator` — aggregate status counts per `product_id` only; zero tenant identities)
+- `public.admin_list_audit_actors()` (`super_admin` or `operator` — read-only actor labels for audit filtering)
 
 Every RPC verifies `auth.uid()` + `private.is_active_platform_admin(...)`, revokes `anon` execution, locks `SET search_path = ''`, enforces business invariants (`last-active super_admin` protection via `private.guard_platform_administrator_changes()`, published-only commercial enablement, internal module protection), and writes an audit record inside the same SQL transaction.
 
@@ -102,7 +104,8 @@ Direct `INSERT`, `UPDATE`, and `DELETE` grants on `platform_administrators`, `pl
 ### Immutability & Retention
 
 - A `BEFORE UPDATE OR DELETE` trigger (`platform_admin_audit_events_immutable`) rejects all client or SQL updates/deletes with `42501`.
-- Metadata is validated as a bounded JSON object (`<= 4096` bytes, scalar values only, rejecting keys such as `password`, `token`, `secret`, `allowlist`).
+- Metadata is validated as a bounded JSON object (`<= 4096` bytes, scalar values only) rejecting secret/credential/token/PII keys at write time and additionally redacted on read by [`sanitizeAuditMetadata()`](../apps/console/src/lib/platform/admin-permissions.ts).
+- `/platform-admin/audit` provides bounded pagination (`<= 50` rows), parameterized actor/action/target/date filters, and an inspectable detail view; see [Platform Operations & Readiness Guide](platform-operations.md).
 - Future milestones may add partitioned retention policies or customer organization-level audit logs in separate tables without modifying this platform audit guarantee.
 
 ---

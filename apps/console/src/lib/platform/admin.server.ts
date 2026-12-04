@@ -9,6 +9,7 @@ import {
   canAccessPlatformAdmin,
   evaluateBootstrapEligibility,
   mapPlatformAdminError,
+  sanitizeAuditMetadata,
 } from "./admin-permissions";
 import { checkCatalogModuleConsistency } from "./catalog";
 import type {
@@ -543,10 +544,7 @@ export async function listAdminAuditEvents(
     action: row.action,
     targetType: row.target_type,
     targetId: row.target_id,
-    metadata:
-      row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
-        ? (row.metadata as Record<string, unknown>)
-        : {},
+    metadata: sanitizeAuditMetadata(row.metadata),
     createdAt: row.created_at,
   }));
 }

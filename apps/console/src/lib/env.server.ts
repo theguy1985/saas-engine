@@ -48,6 +48,8 @@ const optionalStrictFlag = z.preprocess(
   z.enum(["true", "false"]).default("false"),
 );
 
+const optionalFixtureFlag = z.preprocess(emptyToUndefined, z.enum(["0", "1"]).optional());
+
 const rawServerEnvSchema = z.object({
   NODE_ENV: z.preprocess(
     emptyToUndefined,
@@ -57,6 +59,7 @@ const rawServerEnvSchema = z.object({
   DATABASE_URL: optionalPostgresUrl,
   SUPABASE_SERVICE_ROLE_KEY: optionalTrimmedString,
   STRICT_ENV_VALIDATION: optionalStrictFlag,
+  ENABLE_COMMERCIAL_TEST_FIXTURE: optionalFixtureFlag,
 });
 
 export interface ParseServerEnvOptions {
@@ -70,6 +73,7 @@ export interface ServerEnv {
   databaseUrl: string | null;
   hasServiceRoleKey: boolean;
   strictMode: boolean;
+  commercialTestFixtureRequested: boolean;
 }
 
 /**
@@ -109,6 +113,13 @@ export function parseServerEnv(
     });
   }
 
+  if (parsed.NODE_ENV === "production" && parsed.ENABLE_COMMERCIAL_TEST_FIXTURE === "1") {
+    issues.push({
+      path: "ENABLE_COMMERCIAL_TEST_FIXTURE",
+      message: "Development test fixtures cannot be enabled when NODE_ENV is production.",
+    });
+  }
+
   if (issues.length > 0) {
     throw new EnvValidationError("server", issues);
   }
@@ -118,6 +129,7 @@ export function parseServerEnv(
     databaseUrl: parsed.DATABASE_URL ?? null,
     hasServiceRoleKey: parsed.SUPABASE_SERVICE_ROLE_KEY !== undefined,
     strictMode,
+    commercialTestFixtureRequested: parsed.ENABLE_COMMERCIAL_TEST_FIXTURE === "1",
   };
 }
 
@@ -133,6 +145,7 @@ export function getServerEnv(options: ParseServerEnvOptions = {}): ServerEnv {
       DATABASE_URL: process.env.DATABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
       STRICT_ENV_VALIDATION: process.env.STRICT_ENV_VALIDATION,
+      ENABLE_COMMERCIAL_TEST_FIXTURE: process.env.ENABLE_COMMERCIAL_TEST_FIXTURE,
     },
     options,
   );
