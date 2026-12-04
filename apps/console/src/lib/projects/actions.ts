@@ -3,22 +3,24 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { extractZodFieldErrors, readFormString, type FormActionState } from "../forms";
-import type { OrganizationRole } from "../organizations/roles";
-import { resolveActiveOrganizationForClient } from "../organizations/server";
-import { createSupabaseServerClient } from "../supabase/server";
+import type { PlatformOrganizationRole } from "../platform/contracts";
+import {
+  createPlatformSupabaseClient,
+  resolvePlatformActiveOrganization,
+} from "../platform/contracts.server";
 import { mapProjectError } from "./errors";
 import { canTransitionProjectStatus, canUpdateProjectMetadata, type ProjectStatus } from "./roles";
 import { changeProjectStatusSchema, createProjectSchema, updateProjectSchema } from "./schemas";
 
 interface AuthorizedProjectContext {
-  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
+  supabase: NonNullable<Awaited<ReturnType<typeof createPlatformSupabaseClient>>>;
   project: {
     id: string;
     organizationId: string;
     slug: string;
     status: ProjectStatus;
   };
-  role: OrganizationRole;
+  role: PlatformOrganizationRole;
 }
 
 type AuthorizeProjectResult =
@@ -29,7 +31,7 @@ type AuthorizeProjectResult =
  * RLS, and independently verifies membership role on that project's organization.
  */
 async function authorizeProjectMutation(projectId: string): Promise<AuthorizeProjectResult> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createPlatformSupabaseClient();
   if (!supabase) {
     return { ok: false, message: "Supabase is not configured." };
   }
@@ -103,7 +105,7 @@ export async function createProjectAction(
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createPlatformSupabaseClient();
   if (!supabase) {
     return { status: "error", message: "Supabase is not configured." };
   }
@@ -116,7 +118,7 @@ export async function createProjectAction(
     return { status: "error", message: "Your session has expired. Please sign in again." };
   }
 
-  const orgContext = await resolveActiveOrganizationForClient(supabase, {
+  const orgContext = await resolvePlatformActiveOrganization(supabase, {
     id: user.id,
     email: user.email,
     emailConfirmedAt: user.email_confirmed_at ?? null,

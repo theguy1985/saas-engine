@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ORGANIZATION_SLUG_REGEX, generateOrganizationSlug } from "../organizations/schemas";
+import { PLATFORM_SLUG_REGEX, generatePlatformSlug } from "../platform/contracts";
 
-export const PROJECT_SLUG_REGEX = ORGANIZATION_SLUG_REGEX;
+export const PROJECT_SLUG_REGEX = PLATFORM_SLUG_REGEX;
 
 export const projectNameSchema = z
   .string()
@@ -49,5 +49,5 @@ export const changeProjectStatusSchema = z.object({
  * Generates a URL-safe slug suggestion from a project display name.
  */
 export function generateProjectSlug(name: string): string {
-  return generateOrganizationSlug(name);
+  return generatePlatformSlug(name);
 }

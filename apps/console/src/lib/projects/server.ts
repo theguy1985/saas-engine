@@ -1,10 +1,13 @@
 import "server-only";
 
-import { requireAuthenticatedUser, type AuthenticatedUser } from "../auth/server";
-import type { OrganizationSummaryItem } from "../organizations/active-organization";
-import type { OrganizationRole } from "../organizations/roles";
-import { getActiveOrganizationContext } from "../organizations/server";
-import { createSupabaseServerClient } from "../supabase/server";
+import type { PlatformOrganizationRole } from "../platform/contracts";
+import {
+  createPlatformSupabaseClient,
+  getPlatformActiveOrganizationContext,
+  requirePlatformUser,
+  type PlatformOrganizationSummary,
+  type PlatformUser,
+} from "../platform/contracts.server";
 import type { ProjectStatus, ProjectStatusFilter } from "./roles";
 import { projectSlugSchema } from "./schemas";
 
@@ -23,38 +26,38 @@ export interface ProjectSummary {
 export type ActiveOrganizationProjectsResult =
   | {
       status: "no_organization";
-      user: AuthenticatedUser;
+      user: PlatformUser;
       activeOrganization: null;
       projects: [];
     }
   | {
       status: "resolved";
-      user: AuthenticatedUser;
-      activeOrganization: OrganizationSummaryItem;
+      user: PlatformUser;
+      activeOrganization: PlatformOrganizationSummary;
       projects: ProjectSummary[];
     };
 
 export type ActiveOrganizationProjectDetailResult =
   | {
       status: "no_organization";
-      user: AuthenticatedUser;
+      user: PlatformUser;
       activeOrganization: null;
       project: null;
       role: null;
     }
   | {
       status: "not_found";
-      user: AuthenticatedUser;
-      activeOrganization: OrganizationSummaryItem;
+      user: PlatformUser;
+      activeOrganization: PlatformOrganizationSummary;
       project: null;
       role: null;
     }
   | {
       status: "resolved";
-      user: AuthenticatedUser;
-      activeOrganization: OrganizationSummaryItem;
+      user: PlatformUser;
+      activeOrganization: PlatformOrganizationSummary;
       project: ProjectSummary;
-      role: OrganizationRole;
+      role: PlatformOrganizationRole;
     };
 
 interface ProjectRow {
@@ -89,8 +92,8 @@ function mapProjectRow(row: ProjectRow): ProjectSummary {
 export async function listActiveOrganizationProjects(
   statusFilter: ProjectStatusFilter = "all",
 ): Promise<ActiveOrganizationProjectsResult> {
-  const user = await requireAuthenticatedUser("/projects");
-  const orgContext = await getActiveOrganizationContext();
+  const user = await requirePlatformUser("/projects");
+  const orgContext = await getPlatformActiveOrganizationContext();
   if (orgContext.status !== "resolved") {
     return {
       status: "no_organization",
@@ -100,7 +103,7 @@ export async function listActiveOrganizationProjects(
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createPlatformSupabaseClient();
   if (!supabase) {
     return {
       status: "resolved",
@@ -150,8 +153,8 @@ export async function getActiveOrganizationProjectBySlug(
   slug: string,
   returnTo?: string,
 ): Promise<ActiveOrganizationProjectDetailResult> {
-  const user = await requireAuthenticatedUser(returnTo ?? `/projects/${slug}`);
-  const orgContext = await getActiveOrganizationContext();
+  const user = await requirePlatformUser(returnTo ?? `/projects/${slug}`);
+  const orgContext = await getPlatformActiveOrganizationContext();
   if (orgContext.status !== "resolved") {
     return {
       status: "no_organization",
@@ -173,7 +176,7 @@ export async function getActiveOrganizationProjectBySlug(
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createPlatformSupabaseClient();
   if (!supabase) {
     return {
       status: "not_found",

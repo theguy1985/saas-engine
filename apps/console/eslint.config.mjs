@@ -22,6 +22,49 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTs,
   {
+    files: [
+      "src/lib/auth/**/*.{ts,tsx}",
+      "src/lib/organizations/**/*.{ts,tsx}",
+      "src/lib/profiles/**/*.{ts,tsx}",
+      "src/lib/supabase/**/*.{ts,tsx}",
+      "src/lib/platform/contracts*.ts",
+      "src/lib/platform/catalog*.ts",
+      "src/lib/platform/modules.ts",
+      "src/components/console-shell.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/lib/projects/*", "@/components/projects/*", "@/modules/projects/*"],
+              message:
+                "Platform core modules must stay independent of product module internals; compose via src/lib/platform/registry.ts manifests.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/!(projects)/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/lib/projects/*", "@/components/projects/*", "@/modules/projects/*"],
+              message:
+                "Product modules must not import another product module's internals; consume shared platform contracts instead.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     settings: {
       next: {
         rootDir: __dirname,

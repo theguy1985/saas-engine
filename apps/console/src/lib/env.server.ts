@@ -248,3 +248,61 @@ export function getEmailServerEnv(): EmailServerEnv {
     SMTP_PASS: process.env.SMTP_PASS,
   });
 }
+
+export interface PlatformAdminEnv {
+  emailAllowlist: readonly string[];
+  hasAllowlist: boolean;
+}
+
+const allowlistEmailSchema = z.string().email();
+
+/**
+ * Validates and normalizes `PLATFORM_ADMIN_EMAIL_ALLOWLIST` without ever exposing
+ * raw allowlist entries in error messages, logs, or browser bundles.
+ */
+export function parsePlatformAdminEnv(
+  rawEnv: Record<string, string | undefined>,
+): PlatformAdminEnv {
+  if (typeof window !== "undefined") {
+    throw new Error("Server environment variables cannot be accessed in browser code.");
+  }
+
+  const rawValue = rawEnv.PLATFORM_ADMIN_EMAIL_ALLOWLIST;
+  if (typeof rawValue !== "string" || rawValue.trim().length === 0) {
+    return {
+      emailAllowlist: [],
+      hasAllowlist: false,
+    };
+  }
+
+  const candidates = rawValue
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter((entry) => entry.length > 0);
+
+  for (const candidate of candidates) {
+    if (!allowlistEmailSchema.safeParse(candidate).success) {
+      throw new EnvValidationError("server", [
+        {
+          path: "PLATFORM_ADMIN_EMAIL_ALLOWLIST",
+          message: "Contains one or more invalid email addresses.",
+        },
+      ]);
+    }
+  }
+
+  const normalized = Array.from(new Set(candidates));
+  return {
+    emailAllowlist: normalized,
+    hasAllowlist: normalized.length > 0,
+  };
+}
+
+/**
+ * Returns normalized server-only platform administrator allowlist settings.
+ */
+export function getPlatformAdminEnv(): PlatformAdminEnv {
+  return parsePlatformAdminEnv({
+    PLATFORM_ADMIN_EMAIL_ALLOWLIST: process.env.PLATFORM_ADMIN_EMAIL_ALLOWLIST,
+  });
+}

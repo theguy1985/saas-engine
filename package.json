@@ -21,7 +21,8 @@
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
-    "supabase:types": "node scripts/gen-supabase-types.mjs"
+    "supabase:types": "node scripts/gen-supabase-types.mjs",
+    "platform:bootstrap-admin": "pnpm --filter @saas-engine/console exec node ../../scripts/bootstrap-platform-admin.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

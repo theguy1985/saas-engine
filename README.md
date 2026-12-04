@@ -2,8 +2,8 @@
 
 An open-source, developer-first, modular SaaS platform foundation built to power multiple independent SaaS products on shared infrastructure, strict architectural boundaries, and Supabase PostgreSQL.
 
-> **Current Status — Milestone 03.1 (Projects & Organization-Scoped Resources):**
-> This repository builds on the hardened Milestone 01.1 foundation, Milestone 02.1–02.4 identity, multi-tenancy, and active-organization switching with a reference organization-scoped Projects module (`/projects`, `/projects/new`, `/projects/[slug]`) enforced by PostgreSQL RLS, column-level grants, and role-gated archive/restore triggers. Tasks, billing, OAuth/MFA, usage metering, and module/plugin systems are **not implemented yet** and belong to upcoming milestones.
+> **Current Status — Milestone 03.4 (Platform Administration & Product Operations):**
+> This repository builds on the hardened Milestone 01.1 foundation, Milestone 02.1–02.4 identity and multi-tenancy infrastructure, Milestone 03.1 internal Projects module, Milestone 03.2 static module registry, and Milestone 03.3 commercial product catalog & access control with an isolated internal **Platform Administration Console** (`/platform-admin`), controlled allowlist bootstrap (`/platform-admin/bootstrap` & `pnpm platform:bootstrap-admin`), database-backed `super_admin` vs. `operator` separation, narrow scoped `SECURITY DEFINER` RPCs, and an append-only audit trail (`public.platform_admin_audit_events`). Billing plans, subscriptions, invoices, entitlements, and usage metering are **not implemented yet** and belong to upcoming milestones.
 
 ---
 
@@ -19,7 +19,10 @@ Browse the full [Developer Documentation Catalogue](docs/README.md) or jump stra
 - [Authentication, Session Refresh & Profiles](docs/authentication.md) — Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, and profiles
 - [Organizations, Memberships & Invitations](docs/organizations.md) — Organization CRUD, role authority, invitation lifecycle, email delivery, and active-org switching
 - [Projects & Organization-Scoped Resources](docs/projects.md) — Reference product module with PostgreSQL RLS, role-gated lifecycle, and active-org scoping
-- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 through ADR 0006
+- [Product Module Registry & Composition](docs/product-modules.md) — Manifest contract, static registry, grouped navigation, and isolation boundaries
+- [Product Catalog & Organization Product Access](docs/product-catalog-and-access.md) — Internal vs. commercial products, catalog lifecycle, org access RLS, and resolver
+- [Platform Administration & Product Operations](docs/platform-administration.md) — Controlled bootstrap, `super_admin` vs. `operator` permissions, scoped RPCs, audit trail & recovery
+- [Architecture Decision Records](docs/README.md#architecture-decision-records-adrs) — ADR 0001 through ADR 0009
 - [Engineering & Documentation Rules](.agents/rules/documentation.md) — Mandatory doc-sync, security, database, and TypeScript rules
 
 ---

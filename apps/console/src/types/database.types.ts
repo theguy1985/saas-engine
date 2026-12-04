@@ -67,6 +67,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"organization_product_access": {
+                  Row: {
+                    "created_at": string,"enabled_at": string | null,"id": string,"organization_id": string,"product_id": string,"revoked_at": string | null,"status": Database["public"]['Enums']["organization_product_access_status"],"suspended_at": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"enabled_at"?: string | null,"id"?: string,"organization_id": string,"product_id": string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["organization_product_access_status"],"suspended_at"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"enabled_at"?: string | null,"id"?: string,"organization_id"?: string,"product_id"?: string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["organization_product_access_status"],"suspended_at"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_product_access_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organization_product_access_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "platform_products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organizations": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"name": string,"slug": string,"updated_at": string
@@ -77,6 +103,48 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_admin_audit_events": {
+                  Row: {
+                    "action": string,"actor_user_id": string | null,"created_at": string,"id": string,"metadata": NonNullable<Json>,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_user_id"?: string | null,"created_at"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_user_id"?: string | null,"created_at"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_administrators": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role": Database["public"]['Enums']["platform_admin_role"],"status": Database["public"]['Enums']["platform_admin_status"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role": Database["public"]['Enums']["platform_admin_role"],"status"?: Database["public"]['Enums']["platform_admin_status"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"role"?: Database["public"]['Enums']["platform_admin_role"],"status"?: Database["public"]['Enums']["platform_admin_status"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_products": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"module_id": string,"name": string,"status": Database["public"]['Enums']["catalog_product_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"module_id": string,"name": string,"status"?: Database["public"]['Enums']["catalog_product_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"module_id"?: string,"name"?: string,"status"?: Database["public"]['Enums']["catalog_product_status"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -132,6 +200,107 @@ isOneToOne: false
               "organization_id": string,"organization_slug": string,"role": Database["public"]['Enums']["organization_role"]
             }[]
                            },
+"admin_grant_platform_administrator":
+{ Args: { "target_email": string,"target_role": Database["public"]['Enums']["platform_admin_role"] }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"revoked_at": string | null,
+"revoked_by": string | null,
+"role": Database["public"]['Enums']["platform_admin_role"],
+"status": Database["public"]['Enums']["platform_admin_status"],
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "platform_administrators"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_list_administrators":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"display_name": string,"email": string,"id": string,"revoked_at": string,"role": Database["public"]['Enums']["platform_admin_role"],"status": Database["public"]['Enums']["platform_admin_status"],"updated_at": string,"user_id": string
+            }[]
+                           },
+"admin_list_organization_product_access":
+{ Args: { "target_organization_id": string }; Returns: {
+              "enabled_at": string,"id": string,"module_id": string,"organization_id": string,"product_id": string,"product_name": string,"product_status": Database["public"]['Enums']["catalog_product_status"],"revoked_at": string,"status": Database["public"]['Enums']["organization_product_access_status"],"suspended_at": string,"updated_at": string
+            }[]
+                           },
+"admin_list_organizations":
+{ Args: { "search_query"?: string }; Returns: {
+              "created_at": string,"id": string,"name": string,"slug": string
+            }[]
+                           },
+"admin_list_platform_products":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,
+"description": string | null,
+"id": string,
+"module_id": string,
+"name": string,
+"status": Database["public"]['Enums']["catalog_product_status"],
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "platform_products"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"admin_manage_platform_administrator":
+{ Args: { "next_role"?: Database["public"]['Enums']["platform_admin_role"],"operation": string,"target_admin_id": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"id": string,
+"revoked_at": string | null,
+"revoked_by": string | null,
+"role": Database["public"]['Enums']["platform_admin_role"],
+"status": Database["public"]['Enums']["platform_admin_status"],
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "platform_administrators"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_save_platform_product":
+{ Args: { "p_description": string,"p_module_id": string,"p_name": string,"p_target_status": Database["public"]['Enums']["catalog_product_status"] }; Returns: {
+              "created_at": string,
+"description": string | null,
+"id": string,
+"module_id": string,
+"name": string,
+"status": Database["public"]['Enums']["catalog_product_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "platform_products"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_set_organization_product_access":
+{ Args: { "target_organization_id": string,"target_product_id": string,"target_status": Database["public"]['Enums']["organization_product_access_status"] }; Returns: {
+              "created_at": string,
+"enabled_at": string | null,
+"id": string,
+"organization_id": string,
+"product_id": string,
+"revoked_at": string | null,
+"status": Database["public"]['Enums']["organization_product_access_status"],
+"suspended_at": string | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organization_product_access"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_organization":
 { Args: { "org_name": string,"org_slug": string }; Returns: {
               "created_at": string,
@@ -172,7 +341,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_role": "owner"|"admin"|"member","project_status": "active"|"archived"
+            "catalog_product_status": "draft"|"published"|"retired","invitation_status": "pending"|"accepted"|"revoked"|"expired","organization_product_access_status": "enabled"|"suspended"|"revoked","organization_role": "owner"|"admin"|"member","platform_admin_role": "super_admin"|"operator","platform_admin_status": "active"|"revoked","project_status": "active"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -292,7 +461,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_role": ["owner", "admin", "member"],"project_status": ["active", "archived"]
+            "catalog_product_status": ["draft", "published", "retired"],"invitation_status": ["pending", "accepted", "revoked", "expired"],"organization_product_access_status": ["enabled", "suspended", "revoked"],"organization_role": ["owner", "admin", "member"],"platform_admin_role": ["super_admin", "operator"],"platform_admin_status": ["active", "revoked"],"project_status": ["active", "archived"]
           }
         }
 } as const

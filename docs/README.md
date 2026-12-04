@@ -2,7 +2,7 @@
 
 Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue to navigate architecture guides, local setup workflows, security references, architectural decisions, and contributor rules.
 
-> **Current Milestone:** `03.1` (Projects & Organization-Scoped Resources). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, persistent active-organization switching, and organization-scoped projects are implemented. Tasks, billing, OAuth/MFA, usage metering, and module/plugin systems are planned for future milestones and are explicitly not implemented yet.
+> **Current Milestone:** `03.4` (Platform Administration & Product Operations). PostgreSQL schema, RLS policies, email/password authentication, profile management, organization creation/settings, member role management, scoped teammate profiles, token-hashed invitations, persistent active-organization switching, organization-scoped projects, static product module registry, customer-facing product catalog (`/products`), fail-closed organization product access control, and database-backed internal platform administration (`/platform-admin`, controlled allowlist bootstrap, role separation, scoped operator RPCs, and append-only audit log) are implemented. Billing plans, subscriptions, invoices, entitlements, and usage metering belong to future milestones.
 
 ---
 
@@ -19,7 +19,10 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | Understand auth flows, session refresh, route protection, and profiles   | [Authentication, Session Refresh & Profiles](authentication.md)                   |
 | Understand organization workflows, invitations, roles, and SMTP delivery | [Organizations, Memberships & Invitations](organizations.md)                      |
 | Build or understand organization-scoped projects and future modules      | [Projects & Organization-Scoped Resources](projects.md)                           |
-| Build or understand organization-scoped projects and future modules       | [Projects & Organization-Scoped Resources](projects.md)                           |
+| Understand the product module registry, manifest, and platform contracts | [Product Module Registry & Composition](product-modules.md)                       |
+| Understand the commercial catalog, access rules, and access resolver     | [Product Catalog & Organization Product Access](product-catalog-and-access.md)    |
+| Configure platform admin bootstrap, role matrix, or audit recovery       | [Platform Administration & Product Operations](platform-administration.md)        |
+| Configure platform admin bootstrap, role matrix, or audit recovery       | [Platform Administration & Product Operations](platform-administration.md)        |
 | Build and run the production Docker container                            | [Development Guide — Docker Build & Run](development.md#4-docker-build--run)      |
 | Review why key technical choices were made                               | [Architecture Decision Records](#architecture-decision-records-adrs)              |
 | Check mandatory coding, security, and doc-sync rules                     | [Engineering Rules](#engineering-rules)                                           |
@@ -30,17 +33,20 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 
 ### Core Guides
 
-| Document                                                        | Audience                | Summary                                                                                  |
-| --------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| [Repository README](../README.md)                               | All contributors        | Project overview, technology stack, quickstart commands, and license                     |
-| [Architecture Overview](architecture.md)                        | Architects & developers | Modular monolith design, Nx tags & boundaries, Supabase role, and roadmap                |
-| [Development Guide](development.md)                             | Developers              | Local setup, standalone start, Supabase CLI workflow, testing, and Docker                |
-| [Environment & Configuration](environment.md)                   | Developers & operators  | Public vs `server-only` env validation, URL protocol checks, and strict mode             |
-| [Health, Readiness & Diagnostics](health-monitoring.md)         | Developers & operators  | Liveness vs readiness endpoints, `SELECT 1` probing, timeouts, and redaction             |
-| [Database Schema, Multi-Tenancy & RLS](database.md)             | Developers & architects | Entity model, roles, RLS policies, functions/triggers, and security tests                |
-| [Authentication, Session Refresh & Profiles](authentication.md) | Developers & operators  | Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, profiles           |
-| [Organizations, Memberships & Invitations](organizations.md)    | Developers & architects | Organization CRUD, role authority, invitation lifecycle, email delivery, scoped profiles |
-| [Projects & Organization-Scoped Resources](projects.md)         | Developers & architects | Project schema, RLS + status guard, active-org resolution, and future module pattern     |
+| Document                                                                       | Audience                | Summary                                                                                  |
+| ------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------- |
+| [Repository README](../README.md)                                              | All contributors        | Project overview, technology stack, quickstart commands, and license                     |
+| [Architecture Overview](architecture.md)                                       | Architects & developers | Modular monolith design, Nx tags & boundaries, Supabase role, and roadmap                |
+| [Development Guide](development.md)                                            | Developers              | Local setup, standalone start, Supabase CLI workflow, testing, and Docker                |
+| [Environment & Configuration](environment.md)                                  | Developers & operators  | Public vs `server-only` env validation, URL protocol checks, and strict mode             |
+| [Health, Readiness & Diagnostics](health-monitoring.md)                        | Developers & operators  | Liveness vs readiness endpoints, `SELECT 1` probing, timeouts, and redaction             |
+| [Database Schema, Multi-Tenancy & RLS](database.md)                            | Developers & architects | Entity model, roles, RLS policies, functions/triggers, and security tests                |
+| [Authentication, Session Refresh & Profiles](authentication.md)                | Developers & operators  | Supabase SSR clients, Next.js 16 Proxy, auth flows, route protection, profiles           |
+| [Organizations, Memberships & Invitations](organizations.md)                   | Developers & architects | Organization CRUD, role authority, invitation lifecycle, email delivery, scoped profiles |
+| [Projects & Organization-Scoped Resources](projects.md)                        | Developers & architects | Project schema, RLS + status guard, active-org resolution, and future module pattern     |
+| [Product Module Registry & Composition](product-modules.md)                    | Developers & architects | Static product registry, manifest contract, grouped navigation, and isolation rules      |
+| [Product Catalog & Organization Product Access](product-catalog-and-access.md) | Developers & operators  | Product catalog lifecycle, internal vs. commercial modules, org access RLS, and resolver |
+| [Platform Administration & Product Operations](platform-administration.md)     | Operators & developers  | Controlled admin bootstrap, role separation, narrow scoped RPCs, audit trail & recovery  |
 
 ### Architecture Decision Records (ADRs)
 
@@ -51,9 +57,11 @@ Welcome to the **SaaS Engine** developer documentation hub. Use this catalogue t
 | [ADR 0003: Identity & Multi-Tenancy Database Foundation](decisions/0003-identity-tenancy-database-foundation.md)              | Accepted | `private` schema helpers, atomic `create_organization` RPC, role enum, and last-owner protection                           |
 | [ADR 0004: Organization Invitations & Scoped Member Profiles](decisions/0004-organization-invitations-and-scoped-profiles.md) | Accepted | Hashed invitation tokens, `token_hash` column exclusion, scoped `get_organization_members` RPC, decoupled email delivery   |
 | [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)                     | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver  |
-| [ADR 0005: Active Organization Preference & Resolution](decisions/0005-active-organization-preference.md)                     | Accepted | Nullable `profiles.active_organization_id`, membership validation trigger, `ON DELETE SET NULL`, server fallback resolver  |
 | [ADR 0006: Reference Pattern for Organization-Scoped Resources](decisions/0006-organization-scoped-resource-pattern.md)       | Accepted | Column grants + `guard_*_changes` trigger for mixed-role transitions, active-org creation context, membership verification |
-| [ADR 0006: Reference Pattern for Organization-Scoped Resources](decisions/0006-organization-scoped-resource-pattern.md) | Accepted | Column grants + `guard_*_changes` trigger for mixed-role transitions, active-org creation context, membership verification |
+| [ADR 0007: Static Product Module Registry & Composition](decisions/0007-product-module-registry-and-composition.md)           | Accepted | Static module manifests, platform contracts facade, grouped navigation, access & admin isolation boundaries                |
+| [ADR 0008: Product Catalog & Organization Product Access](decisions/0008-product-catalog-and-organization-access.md)          | Accepted | Internal vs. commercial modules, read-only client catalog/access RLS, and fail-closed `resolveProductAccess()`             |
+| [ADR 0009: Platform Administration & Audit Trail](decisions/0009-platform-administration-and-audit-trail.md)                  | Accepted | Allowlist bootstrap, DB-backed roles, narrow scoped SECURITY DEFINER RPCs, append-only audit trail                         |
+| [ADR 0009: Platform Administration & Audit Trail](decisions/0009-platform-administration-and-audit-trail.md)                  | Accepted | Allowlist bootstrap, DB-backed roles, narrow scoped SECURITY DEFINER RPCs, append-only audit trail                         |
 
 ### Engineering Rules
 

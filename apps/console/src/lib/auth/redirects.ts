@@ -1,3 +1,5 @@
+import { getRegisteredProductBaseRoutes } from "../platform/registry";
+
 export const DEFAULT_AUTHENTICATED_REDIRECT = "/dashboard";
 export const SIGN_IN_PATH = "/auth/sign-in";
 export const SIGN_UP_PATH = "/auth/sign-up";
@@ -6,11 +8,17 @@ export const RESET_PASSWORD_PATH = "/auth/reset-password";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const AUTH_ERROR_PATH = "/auth/error";
 
-export const PROTECTED_ROUTE_PREFIXES = [
+export const CORE_PROTECTED_ROUTE_PREFIXES = [
   "/dashboard",
   "/profile",
   "/organizations",
-  "/projects",
+  "/products",
+  "/platform-admin",
+] as const;
+
+export const PROTECTED_ROUTE_PREFIXES = [
+  ...CORE_PROTECTED_ROUTE_PREFIXES,
+  ...getRegisteredProductBaseRoutes(),
 ] as const;
 
 export const GUEST_ONLY_AUTH_ROUTES = [SIGN_IN_PATH, SIGN_UP_PATH, FORGOT_PASSWORD_PATH] as const;
@@ -43,7 +51,8 @@ function matchesRoutePrefix(pathname: string, prefix: string): boolean {
  * Returns true when the pathname belongs to an authenticated-only route.
  */
 export function isProtectedRoute(pathname: string): boolean {
-  return PROTECTED_ROUTE_PREFIXES.some((prefix) => matchesRoutePrefix(pathname, prefix));
+  const dynamicRoutes = [...CORE_PROTECTED_ROUTE_PREFIXES, ...getRegisteredProductBaseRoutes()];
+  return dynamicRoutes.some((prefix) => matchesRoutePrefix(pathname, prefix));
 }
 
 /**

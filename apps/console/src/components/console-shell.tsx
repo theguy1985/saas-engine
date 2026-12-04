@@ -9,10 +9,14 @@ import {
   Building2,
   FolderKanban,
   Home,
+  Layers,
   LayoutDashboard,
+  LayoutGrid,
   LogIn,
   LogOut,
   Menu,
+  Package,
+  ShieldAlert,
   User,
   UserPlus,
   X,
@@ -20,30 +24,46 @@ import {
 import { OrganizationSwitcher } from "@/components/organizations/organization-switcher";
 import { signOutAction } from "@/lib/auth/actions";
 import type { OrganizationSummaryItem } from "@/lib/organizations/active-organization";
+import type {
+  ComposedNavigationItem,
+  ModuleIconName,
+  PlatformAdminRole,
+} from "@/lib/platform/contracts";
+import { buildNavigationGroups } from "@/lib/platform/modules";
 import { cn } from "@/lib/utils";
 
-interface NavItem {
+type IconComponent = typeof LayoutDashboard;
+
+interface CoreNavItem {
+  id: string;
   href: string;
   label: string;
-  Icon: typeof LayoutDashboard;
+  Icon: IconComponent;
 }
 
-const PUBLIC_NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Overview", Icon: Home },
-  { href: "/status", label: "Platform Status", Icon: Activity },
+const PUBLIC_NAV_ITEMS: CoreNavItem[] = [
+  { id: "core.overview", href: "/", label: "Overview", Icon: Home },
+  { id: "core.status", href: "/status", label: "Platform Status", Icon: Activity },
 ];
 
-const AUTHENTICATED_NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/projects", label: "Projects", Icon: FolderKanban },
-  { href: "/organizations", label: "Organizations", Icon: Building2 },
-  { href: "/profile", label: "Profile", Icon: User },
+const AUTHENTICATED_NAV_ITEMS: CoreNavItem[] = [
+  { id: "core.dashboard", href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { id: "core.organizations", href: "/organizations", label: "Organizations", Icon: Building2 },
+  { id: "core.products", href: "/products", label: "Product Catalog", Icon: Package },
+  { id: "core.profile", href: "/profile", label: "Profile", Icon: User },
 ];
 
-const GUEST_NAV_ITEMS: NavItem[] = [
-  { href: "/auth/sign-in", label: "Sign In", Icon: LogIn },
-  { href: "/auth/sign-up", label: "Create Account", Icon: UserPlus },
+const GUEST_NAV_ITEMS: CoreNavItem[] = [
+  { id: "core.sign-in", href: "/auth/sign-in", label: "Sign In", Icon: LogIn },
+  { id: "core.sign-up", href: "/auth/sign-up", label: "Create Account", Icon: UserPlus },
 ];
+
+const MODULE_ICON_MAP: Record<ModuleIconName, IconComponent> = {
+  "folder-kanban": FolderKanban,
+  boxes: Boxes,
+  "layout-grid": LayoutGrid,
+  layers: Layers,
+};
 
 interface ConsoleShellProps {
   appName: string;
@@ -51,6 +71,8 @@ interface ConsoleShellProps {
   userEmail: string | null;
   activeOrganization?: OrganizationSummaryItem | null;
   organizations?: OrganizationSummaryItem[];
+  productNavItems?: readonly ComposedNavigationItem[];
+  platformAdminRole?: PlatformAdminRole | null;
   children: ReactNode;
 }
 
@@ -60,15 +82,28 @@ export function ConsoleShell({
   userEmail,
   activeOrganization = null,
   organizations = [],
+  productNavItems = [],
+  platformAdminRole = null,
   children,
 }: ConsoleShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
+  const coreItems = [
     ...PUBLIC_NAV_ITEMS,
     ...(userEmail !== null ? AUTHENTICATED_NAV_ITEMS : GUEST_NAV_ITEMS),
   ];
+  const coreItemIconById = new Map(coreItems.map((item) => [item.id, item.Icon]));
+
+  const navigationGroups = buildNavigationGroups({
+    platformItems: coreItems.map((item) => ({
+      id: item.id,
+      label: item.label,
+      href: item.href,
+      icon: "layout-grid",
+    })),
+    productItems: userEmail !== null ? productNavItems : [],
+  });
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] md:flex">
@@ -115,30 +150,94 @@ export function ConsoleShell({
           />
         )}
 
-        <nav aria-label="Primary navigation" className="flex-1 space-y-1 p-3">
-          {navItems.map(({ href, label, Icon }) => {
-            const isActive =
-              href === "/"
-                ? pathname === "/"
-                : pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMobileMenuOpen(false)}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]",
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
+        <nav aria-label="Primary navigation" className="flex-1 space-y-5 p-3">
+          {navigationGroups.map((group) => (
+            <div key={group.id} data-testid={`nav-group-${group.id}`} className="space-y-1">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                {group.label}
+              </p>
+              {group.items.map((item) => {
+                const Icon =
+                  group.id === "platform"
+                    ? (coreItemIconById.get(item.id) ?? MODULE_ICON_MAP[item.icon])
+                    : MODULE_ICON_MAP[item.icon];
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                        : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]",
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+
+          {userEmail !== null && platformAdminRole !== null && (
+            <div
+              data-testid="nav-group-platform-admin"
+              className="space-y-1 border-t border-[var(--border)] pt-4"
+            >
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Platform Admin
+              </p>
+              {[
+                { id: "admin.overview", href: "/platform-admin", label: "Admin Console" },
+                { id: "admin.catalog", href: "/platform-admin/catalog", label: "Catalog Admin" },
+                {
+                  id: "admin.orgs",
+                  href: "/platform-admin/organizations",
+                  label: "Tenant Access",
+                },
+                ...(platformAdminRole === "super_admin"
+                  ? [
+                      {
+                        id: "admin.admins",
+                        href: "/platform-admin/administrators",
+                        label: "Administrators",
+                      },
+                    ]
+                  : []),
+                { id: "admin.audit", href: "/platform-admin/audit", label: "Audit Trail" },
+              ].map((item) => {
+                const isActive =
+                  item.href === "/platform-admin"
+                    ? pathname === "/platform-admin"
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                        : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]",
+                    )}
+                  >
+                    <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         <div className="space-y-3 border-t border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]">
@@ -159,7 +258,7 @@ export function ConsoleShell({
             </div>
           )}
           <div>
-            <p className="font-medium text-[var(--foreground)]">Milestone 03.1</p>
+            <p className="font-medium text-[var(--foreground)]">Milestone 03.4</p>
             <p className="mt-1">Environment: {nodeEnv}</p>
           </div>
         </div>

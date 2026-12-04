@@ -92,7 +92,13 @@ test.describe("Milestone 03.1 — Projects & Organization-Scoped Resources", () 
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    await page.getByRole("link", { name: "Projects" }).first().click();
+    await expect(page.getByTestId("nav-group-platform")).toBeVisible();
+    await expect(page.getByTestId("nav-group-products")).toBeVisible();
+    await expect(
+      page.getByTestId("nav-group-products").getByRole("link", { name: "Projects" }),
+    ).toBeVisible();
+
+    await page.getByTestId("nav-group-products").getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/\/projects$/);
     await expect(page.getByTestId("projects-no-organization")).toBeVisible();
 
@@ -240,6 +246,7 @@ test.describe("Milestone 03.1 — Projects & Organization-Scoped Resources", () 
       await outsiderPage.goto("/organizations/new");
       await outsiderPage.getByLabel("Organization name").fill(`Outsider Org ${suffix}`);
       await outsiderPage.getByRole("button", { name: "Create organization" }).click();
+      await expect(outsiderPage).toHaveURL(new RegExp(`/organizations/outsider-org-${suffix}$`));
 
       await outsiderPage.goto("/projects/alpha-portal");
       await expect(

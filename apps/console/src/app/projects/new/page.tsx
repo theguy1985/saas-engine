@@ -2,14 +2,16 @@ import Link from "next/link";
 import { ArrowLeft, Building2, Plus } from "lucide-react";
 import { RoleBadge } from "@/components/organizations/role-badge";
 import { CreateProjectForm } from "@/components/projects/create-project-form";
-import { requireAuthenticatedUser } from "@/lib/auth/server";
-import { getActiveOrganizationContext } from "@/lib/organizations/server";
+import {
+  getPlatformActiveOrganizationContext,
+  requirePlatformUser,
+} from "@/lib/platform/contracts.server";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage() {
-  await requireAuthenticatedUser("/projects/new");
-  const orgContext = await getActiveOrganizationContext();
+  await requirePlatformUser("/projects/new");
+  const orgContext = await getPlatformActiveOrganizationContext();
 
   if (orgContext.status !== "resolved") {
     return (

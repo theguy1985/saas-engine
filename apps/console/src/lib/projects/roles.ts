@@ -1,5 +1,5 @@
 import type { Database } from "@/types/database.types";
-import type { OrganizationRole } from "../organizations/roles";
+import type { PlatformOrganizationRole } from "../platform/contracts";
 
 export type ProjectStatus = Database["public"]["Enums"]["project_status"];
 export type ProjectStatusFilter = "all" | ProjectStatus;
@@ -16,28 +16,28 @@ export function parseProjectStatusFilter(raw: string | undefined): ProjectStatus
   return "all";
 }
 
-export function canViewProjects(role: OrganizationRole | null): boolean {
+export function canViewProjects(role: PlatformOrganizationRole | null): boolean {
   return role !== null;
 }
 
-export function canCreateProject(role: OrganizationRole | null): boolean {
+export function canCreateProject(role: PlatformOrganizationRole | null): boolean {
   return role !== null;
 }
 
-export function canUpdateProjectMetadata(role: OrganizationRole | null): boolean {
+export function canUpdateProjectMetadata(role: PlatformOrganizationRole | null): boolean {
   return role !== null;
 }
 
-export function canArchiveProject(role: OrganizationRole | null): boolean {
+export function canArchiveProject(role: PlatformOrganizationRole | null): boolean {
   return role === "owner" || role === "admin";
 }
 
-export function canRestoreProject(role: OrganizationRole | null): boolean {
+export function canRestoreProject(role: PlatformOrganizationRole | null): boolean {
   return role === "owner" || role === "admin";
 }
 
 export function canTransitionProjectStatus(
-  role: OrganizationRole | null,
+  role: PlatformOrganizationRole | null,
   currentStatus: ProjectStatus,
   nextStatus: ProjectStatus,
 ): boolean {

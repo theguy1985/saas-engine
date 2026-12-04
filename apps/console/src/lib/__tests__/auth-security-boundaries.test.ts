@@ -67,13 +67,19 @@ describe("Authentication & browser security boundaries", () => {
       path.join(srcRoot, "components/auth/forgot-password-form.tsx"),
       path.join(srcRoot, "components/auth/reset-password-form.tsx"),
       path.join(srcRoot, "components/profiles/profile-form.tsx"),
+      path.join(srcRoot, "components/platform-admin/bootstrap-admin-form.tsx"),
+      path.join(srcRoot, "components/platform-admin/catalog-product-form.tsx"),
+      path.join(srcRoot, "components/platform-admin/org-access-controls.tsx"),
+      path.join(srcRoot, "components/platform-admin/admin-management-panel.tsx"),
     ];
 
     for (const filePath of clientFiles) {
       const content = fs.readFileSync(filePath, "utf8");
       expect(content).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+      expect(content).not.toContain("PLATFORM_ADMIN_EMAIL_ALLOWLIST");
       expect(content).not.toContain("env.server");
       expect(content).not.toContain("supabase/server");
+      expect(content).not.toContain("admin.server");
     }
   });
 });

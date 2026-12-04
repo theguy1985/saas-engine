@@ -1,4 +1,4 @@
-import type { DatabaseErrorLike } from "../organizations/errors";
+import type { DatabaseErrorLike } from "../platform/contracts";
 
 /**
  * Maps PostgreSQL / PostgREST project errors to safe, user-facing messages
